@@ -808,7 +808,7 @@ label {
 }
 
 .organiser-shell .organiser-court-image {
-  object-fit: contain;
+  object-fit: fill;
 }
 
 .organiser-shell .organiser-live-court {
@@ -1353,7 +1353,7 @@ label {
 
 .organiser-live-main .organiser-court-visual {
   --court-height: clamp(240px, 40vh, 360px);
-  --court-width: clamp(128px, 21.333vh, 192px);
+  --court-width: clamp(160px, 26vh, 230px);
   width: min(100%, var(--court-width));
   height: var(--court-height);
   margin: 6px auto;

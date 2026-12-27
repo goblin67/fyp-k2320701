@@ -224,14 +224,14 @@ const CourtDiagram = ({
     const playerSlots: { field: PlayerField; username?: string; left: number; top: number }[] = match
         ? isDoubles
             ? [
-                { field: 'player1', username: match.player1, left: 50, top: 20 },
-                { field: 'player2', username: match.player2, left: 50, top: 36 },
-                { field: 'player3', username: match.player3, left: 50, top: 64 },
-                { field: 'player4', username: match.player4, left: 50, top: 80 }
+                { field: 'player1', username: match.player1, left: 24, top: 27 },
+                { field: 'player2', username: match.player2, left: 76, top: 27 },
+                { field: 'player3', username: match.player3, left: 24, top: 73 },
+                { field: 'player4', username: match.player4, left: 76, top: 73 }
             ]
             : [
-                { field: 'player1', username: match.player1, left: 50, top: 26 },
-                { field: 'player2', username: match.player2, left: 50, top: 74 }
+                { field: 'player1', username: match.player1, left: 50, top: 27 },
+                { field: 'player2', username: match.player2, left: 50, top: 73 }
             ]
         : [];
 
