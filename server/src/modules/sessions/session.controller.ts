@@ -689,9 +689,17 @@ export const replaceMatchPlayer: RequestHandler<ParamsDictionary, unknown, Repla
         const queuePlayers = getQueuePlayers(session).map((player) => player.username);
         const existingPlayer = session.players.some((player) => player.username === replacementUsername);
         const currentPlayer = match[field];
+        const courtFormat = session.courtFormats[match.court - 1];
+        const isDoublesMatch = match.isDoubles ?? (courtFormat ? courtFormat === 'doubles' : session.isDoubles);
+        const matchFormat: PlayFormat = isDoublesMatch ? 'doubles' : 'singles';
 
         if (replacementUsername === currentPlayer) {
             return res.status(400).json({ error: 'Replacement must be a different player' });
+        }
+
+        const replacementPlayer = session.players.find((player) => player.username === replacementUsername);
+        if (replacementPlayer?.preferredFormat && replacementPlayer.preferredFormat !== matchFormat) {
+            return res.status(400).json({ error: `${replacementUsername} prefers ${replacementPlayer.preferredFormat} and cannot be assigned to this ${matchFormat} match` });
         }
 
         if (!queuePlayers.includes(replacementUsername) && existingPlayer) {

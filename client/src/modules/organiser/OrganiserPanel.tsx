@@ -292,11 +292,12 @@ const CourtDiagram = ({
                             <div className="organiser-court-player-marker" key={field} style={{ left: `${left}%`, top: `${top}%` }}>
                                 <span className="organiser-court-player-name" title={username || 'Vacant'}>{username || 'Vacant'}</span>
                                 <details className="organiser-court-replace">
-                                    <summary aria-label={`Replace ${username || 'vacant player'}`}>
+                                    <summary aria-label={`Switch player from ${username || 'vacant position'}`} title="Switch player">
                                         <svg viewBox="0 0 24 24" aria-hidden="true">
                                             <path d="M20 7v5h-5M4 17v-5h5" />
                                             <path d="M5.5 9A7 7 0 0 1 18 6l2 6M18.5 15A7 7 0 0 1 6 18l-2-6" />
                                         </svg>
+                                        <span>Switch</span>
                                     </summary>
                                     <select
                                         aria-label={`Choose a waiting player for ${username || 'vacant position'}`}
@@ -1228,8 +1229,6 @@ const OrganiserPanel = ({ onLogout, onBackToDashboard }: OrganiserPanelProps) =>
 
     const replaceLiveMatchPlayer = async (match: SessionMatch, field: PlayerField, replacementUsername: string) => {
         if (!selectedSession) return;
-        const currentUsername = match[field];
-        if (currentUsername && !window.confirm(`Replace ${currentUsername} with ${replacementUsername}?`)) return;
         const token = localStorage.getItem('token');
         if (!token) {
             setError('Please log in again before replacing a player.');
@@ -2308,9 +2307,7 @@ const OrganiserPanel = ({ onLogout, onBackToDashboard }: OrganiserPanelProps) =>
                                         number={index + 1}
                                         format={format as Format}
                                         match={match}
-                                        waitingPlayers={waitingPlayers.filter((player) =>
-                                            !player.preferredFormat || player.preferredFormat === (match.isDoubles ? 'doubles' : 'singles')
-                                        )}
+                                        waitingPlayers={waitingQueues[(match.isDoubles ?? format === 'doubles') ? 'doubles' : 'singles']}
                                         busy={busy}
                                         onReplace={(field, username) => void replaceLiveMatchPlayer(match, field, username)}
                                         allowedFormats={selectedClub?.allowedFormats ?? [format as Format]}

@@ -623,11 +623,13 @@
 .organiser-court-player-marker {
     position: absolute;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 2px;
+    justify-content: center;
+    gap: 4px;
     width: 48%;
     max-width: 48%;
-    min-height: 46px;
+    min-height: 82px;
     padding: 0;
     transform: translate(-50%, -50%);
     color: #f1f5f3;
@@ -635,16 +637,21 @@
 }
 
 .organiser-court-player-name {
-    overflow: hidden;
-    flex: 1 1 auto;
+    display: -webkit-box;
+    width: 100%;
     min-width: 0;
-    max-width: none;
+    overflow: hidden;
     color: inherit;
-    font-size: 13px;
-    font-weight: 700;
+    font-size: clamp(15px, 1vw, 17px);
+    font-weight: 800;
+    line-height: 1.15;
+    text-align: center;
+    text-wrap: balance;
     text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
     text-shadow: 0 1px 3px #102219, 0 0 4px #102219;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
 }
 
 .organiser-court-replace {
@@ -653,16 +660,20 @@
 }
 
 .organiser-court-replace summary {
-    display: grid;
-    width: 44px;
-    height: 44px;
-    place-items: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 7px;
     border: 2px solid rgba(241, 245, 243, 0.86);
-    border-radius: 50%;
+    border-radius: 22px;
     color: #f1f5f3;
     background: rgba(15, 23, 20, 0.62);
     cursor: pointer;
     list-style: none;
+    white-space: nowrap;
 }
 
 .organiser-court-replace summary::-webkit-details-marker {
@@ -670,13 +681,18 @@
 }
 
 .organiser-court-replace summary svg {
-    width: 22px;
-    height: 22px;
+    width: 18px;
+    height: 18px;
     fill: none;
     stroke: currentColor;
     stroke-linecap: round;
     stroke-linejoin: round;
     stroke-width: 2;
+}
+
+.organiser-court-replace summary span {
+    font-size: 12px;
+    font-weight: 700;
 }
 
 .organiser-court-replace summary:focus-visible {
