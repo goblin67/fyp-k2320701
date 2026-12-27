@@ -594,64 +594,104 @@
     background: rgba(145, 105, 37, 0.22);
 }
 
+.organiser-court-visual {
+    position: relative;
+    width: min(100%, 420px);
+    aspect-ratio: 630 / 336;
+    margin: 14px auto;
+}
+
 .organiser-court-image {
     display: block;
-    width: min(100%, 150px);
-    height: 205px;
-    margin: 14px auto;
-    fill: #947243;
-    stroke: rgba(255, 255, 255, 0.85);
-    stroke-width: 1.4;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    object-fit: contain;
 }
 
-.organiser-court-player {
-    fill: #fff5d8;
-    stroke: #614a2c;
-    stroke-width: 0.45px;
-    paint-order: stroke;
-    font-size: 8px;
-    font-weight: 750;
-    text-anchor: middle;
+.organiser-court-player-markers {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
 }
 
-.organiser-court-player.team-two {
-    fill: #d7efff;
+.organiser-court-player-marker {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    max-width: 96%;
+    min-height: 46px;
+    padding: 1px 3px 1px 7px;
+    transform: translate(-50%, -50%);
+    border: 1px solid rgba(15, 23, 20, 0.8);
+    border-radius: 3px;
+    color: #f1f5f3;
+    background: rgba(15, 23, 20, 0.88);
+    pointer-events: auto;
 }
 
-.organiser-court-image .organiser-court-net {
-    stroke: #f6d58e;
-    stroke-width: 3;
-}
-
-.organiser-proposed-players {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    margin-top: 8px;
-}
-
-.organiser-proposed-players > div {
-    display: grid;
-    align-content: start;
-    gap: 5px;
+.organiser-court-player-name {
+    overflow: hidden;
     min-width: 0;
-    min-height: 55px;
-    padding: 9px;
-    border-radius: 9px;
-    background: rgba(8, 14, 22, 0.48);
-    text-align: center;
+    max-width: 145px;
+    color: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.organiser-proposed-players strong {
-    color: #8fd7f5;
-    font-size: 0.72rem;
-    text-transform: uppercase;
+.organiser-court-replace {
+    position: relative;
+    flex: none;
 }
 
-.organiser-proposed-players span {
-    overflow-wrap: anywhere;
-    color: #dce9ff;
-    font-size: 0.8rem;
+.organiser-court-replace summary {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border: 2px solid #6b8377;
+    border-radius: 3px;
+    color: #f1f5f3;
+    background: #22332d;
+    cursor: pointer;
+    list-style: none;
+}
+
+.organiser-court-replace summary::-webkit-details-marker {
+    display: none;
+}
+
+.organiser-court-replace summary svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+}
+
+.organiser-court-replace summary:focus-visible {
+    outline: 3px solid #d4a017;
+    outline-offset: 2px;
+}
+
+.organiser-court-replace select {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 4px);
+    right: 0;
+    width: max-content;
+    min-width: 200px;
+    min-height: 44px;
+    padding: 7px;
+    border: 2px solid #6b8377;
+    border-radius: 3px;
+    color: #f1f5f3;
+    background: #18231f;
 }
 
 .organiser-live-court {
@@ -1103,26 +1143,8 @@
     background: linear-gradient(180deg, #172229, #111a20);
 }
 
-.organiser-shell .organiser-court-image {
-    fill: #27392d;
-    stroke: rgba(200, 241, 105, 0.7);
-}
-
-.organiser-shell .organiser-court-image .organiser-court-net {
-    stroke: #c8f169;
-}
-
-.organiser-shell .organiser-proposed-players strong,
 .organiser-shell .organiser-summary-table th {
     color: #c8f169;
-}
-
-.organiser-shell .organiser-proposed-players > div {
-    background: rgba(98, 215, 223, 0.07);
-}
-
-.organiser-shell .organiser-proposed-players span {
-    overflow-wrap: anywhere;
 }
 
 .organiser-shell .organiser-error {

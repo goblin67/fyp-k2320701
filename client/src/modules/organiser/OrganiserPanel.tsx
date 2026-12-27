@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import type { SessionData, SessionMatch, SessionPlayer } from '../../types/domain';
+import type { PlayerField, SessionData, SessionMatch, SessionPlayer } from '../../types/domain';
 import './organiser.css';
 
 type Format = 'singles' | 'doubles';
@@ -204,13 +204,36 @@ const getLineup = (match: SessionMatch): MatchLineup => match.isDoubles
     ? [match.player1 ?? '', match.player2 ?? '', match.player3 ?? '', match.player4 ?? '']
     : [match.player1 ?? '', match.player2 ?? ''];
 
-const CourtDiagram = ({ number, format, match }: { number: number; format: Format; match?: SessionMatch }) => {
+const CourtDiagram = ({
+    number,
+    format,
+    match,
+    waitingPlayers = [],
+    busy = false,
+    onReplace
+}: {
+    number: number;
+    format: Format;
+    match?: SessionMatch;
+    waitingPlayers?: SessionPlayer[];
+    busy?: boolean;
+    onReplace?: (field: PlayerField, username: string) => void;
+}) => {
     const isDoubles = match?.isDoubles ?? format === 'doubles';
-    const sideOne = (isDoubles ? [match?.player1, match?.player2] : [match?.player1]).filter(Boolean);
-    const sideTwo = isDoubles
-        ? [match?.player3, match?.player4].filter(Boolean)
-        : [match?.player2].filter(Boolean);
     const matchStatus = match?.status === 'proposed' ? 'Proposed' : match ? 'Playing' : 'Waiting';
+    const playerSlots: { field: PlayerField; username?: string; left: number; top: number }[] = match
+        ? isDoubles
+            ? [
+                { field: 'player1', username: match.player1, left: 24, top: 42 },
+                { field: 'player2', username: match.player2, left: 24, top: 58 },
+                { field: 'player3', username: match.player3, left: 76, top: 42 },
+                { field: 'player4', username: match.player4, left: 76, top: 58 }
+            ]
+            : [
+                { field: 'player1', username: match.player1, left: 27, top: 50 },
+                { field: 'player2', username: match.player2, left: 73, top: 50 }
+            ]
+        : [];
 
     return (
         <article className="organiser-court">
@@ -223,36 +246,43 @@ const CourtDiagram = ({ number, format, match }: { number: number; format: Forma
                     {matchStatus}
                 </span>
             </header>
-            <svg className="organiser-court-image" viewBox="0 0 160 250" role="img" aria-label={`Badminton court ${number}`}>
-                <rect x="7" y="7" width="146" height="236" rx="3" />
-                <line x1="7" y1="125" x2="153" y2="125" />
-                <line x1="18" y1="7" x2="18" y2="243" />
-                <line x1="142" y1="7" x2="142" y2="243" />
-                <line x1="7" y1="42" x2="153" y2="42" />
-                <line x1="7" y1="208" x2="153" y2="208" />
-                <line x1="31" y1="42" x2="31" y2="208" />
-                <line x1="129" y1="42" x2="129" y2="208" />
-                <line className="organiser-court-net" x1="7" y1="125" x2="153" y2="125" />
-                {sideOne.map((player, index) => (
-                    <text className="organiser-court-player" key={`one-${player}`} x="80" y={isDoubles ? 77 + index * 30 : 83}>
-                        {player}
-                    </text>
-                ))}
-                {sideTwo.map((player, index) => (
-                    <text className="organiser-court-player team-two" key={`two-${player}`} x="80" y={isDoubles ? 163 + index * 30 : 184}>
-                        {player}
-                    </text>
-                ))}
-            </svg>
-            <div className="organiser-proposed-players">
-                <div>
-                    <strong>Side 1</strong>
-                    <span>{sideOne.length ? sideOne.join(' & ') : 'Waiting for player'}</span>
-                </div>
-                <div>
-                    <strong>Side 2</strong>
-                    <span>{sideTwo.length ? sideTwo.join(' & ') : 'Waiting for player'}</span>
-                </div>
+            <div className="organiser-court-visual">
+                <img className="organiser-court-image" src="/images/badminton-court.jpg" alt={`Badminton court ${number}`} />
+                {onReplace && match && (
+                    <div className="organiser-court-player-markers">
+                        {playerSlots.map(({ field, username, left, top }) => (
+                            <div className="organiser-court-player-marker" key={field} style={{ left: `${left}%`, top: `${top}%` }}>
+                                <span className="organiser-court-player-name" title={username || 'Vacant'}>{username || 'Vacant'}</span>
+                                <details className="organiser-court-replace">
+                                    <summary aria-label={`Replace ${username || 'vacant player'}`}>
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="M20 7v5h-5M4 17v-5h5" />
+                                            <path d="M5.5 9A7 7 0 0 1 18 6l2 6M18.5 15A7 7 0 0 1 6 18l-2-6" />
+                                        </svg>
+                                    </summary>
+                                    <select
+                                        aria-label={`Choose a waiting player for ${username || 'vacant position'}`}
+                                        value=""
+                                        disabled={busy || waitingPlayers.length === 0}
+                                        onChange={(event) => {
+                                            if (event.target.value) onReplace(field, event.target.value);
+                                            event.currentTarget.closest('details')?.removeAttribute('open');
+                                        }}
+                                    >
+                                        <option value="">
+                                            {waitingPlayers.length ? 'Select waiting player' : 'No waiting players'}
+                                        </option>
+                                        {waitingPlayers.map((player) => (
+                                            <option key={player.username} value={player.username}>
+                                                {player.username}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </details>
+                            </div>
+                        ))}
+                    </div>
+                )}
             </div>
         </article>
     );
@@ -1113,6 +1143,46 @@ const OrganiserPanel = ({ onLogout, onBackToDashboard }: OrganiserPanelProps) =>
         }
     };
 
+    const replaceLiveMatchPlayer = async (match: SessionMatch, field: PlayerField, replacementUsername: string) => {
+        if (!selectedSession) return;
+        const currentUsername = match[field];
+        if (currentUsername && !window.confirm(`Replace ${currentUsername} with ${replacementUsername}?`)) return;
+        const token = localStorage.getItem('token');
+        if (!token) {
+            setError('Please log in again before replacing a player.');
+            return;
+        }
+        setBusy(true);
+        setError('');
+        try {
+            const response = await fetch(`${API_URL}/api/session/player/replace`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    sessionId: selectedSession._id,
+                    matchId: match.matchId,
+                    field,
+                    replacementUsername
+                })
+            });
+            const result = await response.json() as SessionActionResponse;
+            if (!response.ok) throw new Error(result.error ?? 'Could not replace this player.');
+            upsertSession(result.session);
+            setLineupEdits((current) => {
+                const next = { ...current };
+                delete next[match.matchId];
+                return next;
+            });
+        } catch (requestError) {
+            setError(getErrorMessage(requestError));
+        } finally {
+            setBusy(false);
+        }
+    };
+
     const removeWaitingPlayer = async (username: string) => {
         if (!selectedSession || !window.confirm(`Remove ${username} from this session’s waiting queue?`)) return;
         const token = localStorage.getItem('token');
@@ -1393,7 +1463,11 @@ const OrganiserPanel = ({ onLogout, onBackToDashboard }: OrganiserPanelProps) =>
             <header className="organiser-topbar">
                 <div>
                     <span className="organiser-eyebrow">COURT SYNC · ORGANISER</span>
-                    <h1>{screen === 'clubs' ? 'Your clubs' : selectedClub ? `${selectedClub.name} sessions` : 'Session control'}</h1>
+                    <h1>{screen === 'clubs'
+                        ? 'Your clubs'
+                        : screen === 'live'
+                            ? 'Live session'
+                            : selectedClub ? `${selectedClub.name} sessions` : 'Session control'}</h1>
                     <p>{screen === 'clubs'
                         ? 'Create a club or choose one to manage.'
                         : screen === 'club-settings'
@@ -1401,6 +1475,9 @@ const OrganiserPanel = ({ onLogout, onBackToDashboard }: OrganiserPanelProps) =>
                             : 'Plan sessions, prepare courts, and manage players for this club.'}</p>
                 </div>
                 <div className="organiser-actions">
+                    {screen === 'live' && selectedClub && (
+                        <span className="organiser-live-club-name" aria-label={`Active club: ${selectedClub.name}`}>Active club · {selectedClub.name}</span>
+                    )}
                     {onBackToDashboard && (
                         <button className="organiser-button secondary" type="button" onClick={onBackToDashboard}>Player dashboard</button>
                     )}
@@ -1559,7 +1636,7 @@ const OrganiserPanel = ({ onLogout, onBackToDashboard }: OrganiserPanelProps) =>
                 </section>
             )}
 
-            {clubs.length > 0 && screen !== 'clubs' && (
+            {clubs.length > 0 && screen !== 'clubs' && screen !== 'live' && (
                 <div className="organiser-card organiser-club-context">
                     <label>Active club
                         <select
@@ -2109,7 +2186,7 @@ const OrganiserPanel = ({ onLogout, onBackToDashboard }: OrganiserPanelProps) =>
                     </section>
                     <div className="organiser-live-layout">
                       <div className="organiser-live-main">
-                       <div className="organiser-court-grid live">
+                       <div className={`organiser-court-grid live court-count-${Math.min(Math.max(courts.length, 1), 3)}`}>
                         {courts.map((format, index) => {
                             const match = courtMatches.find((item) => item.court === index + 1);
                             if (!match) {
@@ -2130,7 +2207,16 @@ const OrganiserPanel = ({ onLogout, onBackToDashboard }: OrganiserPanelProps) =>
                                 .filter(Boolean).join(' & ') || 'Team 2';
                             return (
                                 <div className="organiser-live-court" key={index}>
-                                    <CourtDiagram number={index + 1} format={format as Format} match={match} />
+                                    <CourtDiagram
+                                        number={index + 1}
+                                        format={format as Format}
+                                        match={match}
+                                        waitingPlayers={waitingPlayers.filter((player) =>
+                                            !player.preferredFormat || player.preferredFormat === (match.isDoubles ? 'doubles' : 'singles')
+                                        )}
+                                        busy={busy}
+                                        onReplace={(field, username) => void replaceLiveMatchPlayer(match, field, username)}
+                                    />
                                     <div className="organiser-match-controls">
                                         {match.status === 'proposed' ? (
                                             <div className="organiser-proposal-note">
