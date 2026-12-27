@@ -1428,7 +1428,7 @@ label {
 
 .organiser-live-main .organiser-court-visual {
   --court-height: clamp(240px, 40vh, 360px);
-  --court-width: clamp(160px, 26vh, 230px);
+  --court-width: clamp(200px, 21vw, 340px);
   width: min(100%, var(--court-width));
   height: var(--court-height);
   margin: 6px auto;

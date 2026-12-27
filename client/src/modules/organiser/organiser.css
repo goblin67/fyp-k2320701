@@ -637,7 +637,6 @@
 }
 
 .organiser-court-player-name {
-    display: -webkit-box;
     width: 100%;
     min-width: 0;
     overflow: hidden;
@@ -646,10 +645,17 @@
     font-weight: 800;
     line-height: 1.15;
     text-align: center;
-    text-wrap: balance;
     text-overflow: ellipsis;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
     text-shadow: 0 1px 3px #102219, 0 0 4px #102219;
+}
+
+.organiser-court-player-name.is-multiword {
+    display: -webkit-box;
+    white-space: normal;
+    text-wrap: balance;
+    overflow-wrap: normal;
+    word-break: normal;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
 }
@@ -663,10 +669,10 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+    gap: 3px;
     min-width: 44px;
     min-height: 44px;
-    padding: 0 7px;
+    padding: 0 5px;
     border: 2px solid rgba(241, 245, 243, 0.86);
     border-radius: 22px;
     color: #f1f5f3;
@@ -681,8 +687,8 @@
 }
 
 .organiser-court-replace summary svg {
-    width: 18px;
-    height: 18px;
+    width: 16px;
+    height: 16px;
     fill: none;
     stroke: currentColor;
     stroke-linecap: round;
@@ -691,7 +697,7 @@
 }
 
 .organiser-court-replace summary span {
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
 }
 

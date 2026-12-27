@@ -290,7 +290,12 @@ const CourtDiagram = ({
                     <div className="organiser-court-player-markers">
                         {playerSlots.map(({ field, username, left, top }) => (
                             <div className="organiser-court-player-marker" key={field} style={{ left: `${left}%`, top: `${top}%` }}>
-                                <span className="organiser-court-player-name" title={username || 'Vacant'}>{username || 'Vacant'}</span>
+                                <span
+                                    className={`organiser-court-player-name${username && username.trim().split(/\s+/).length > 1 ? ' is-multiword' : ''}`}
+                                    title={username || 'Vacant'}
+                                >
+                                    {username || 'Vacant'}
+                                </span>
                                 <details className="organiser-court-replace">
                                     <summary aria-label={`Switch player from ${username || 'vacant position'}`} title="Switch player">
                                         <svg viewBox="0 0 24 24" aria-hidden="true">
