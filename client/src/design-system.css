@@ -1,0 +1,973 @@
+:root {
+  font-family: Arial, "Segoe UI", sans-serif;
+  font-size: 18px;
+  line-height: 1.55;
+  font-weight: 400;
+  color: #17231e;
+  color-scheme: light;
+  background: #f5f5ef;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --paper: #f5f5ef;
+  --surface: #ffffff;
+  --surface-muted: #e9eee9;
+  --ink: #17231e;
+  --ink-muted: #3c4b43;
+  --line: #69786f;
+  --club-green: #174f38;
+  --club-green-hover: #0e3c2a;
+  --club-gold: #f0c84b;
+  --error-ink: #741b16;
+  --error-surface: #fff0ed;
+  --success-ink: #144b31;
+  --success-surface: #e9f5ec;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+}
+
+body {
+  color: var(--ink);
+  background: var(--paper);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 2px solid var(--club-green);
+  border-radius: 3px;
+  color: #fff;
+  background: var(--club-green);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: var(--club-green-hover);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: .7;
+}
+
+a {
+  color: #064e38;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+
+a:hover {
+  color: #092f23;
+}
+
+input,
+select,
+textarea {
+  min-height: 48px;
+  border: 2px solid #53645a;
+  border-radius: 3px;
+  padding: 10px 12px;
+  color: var(--ink);
+  background: #fff;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #526158;
+  opacity: 1;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 4px solid #8a5a00;
+  outline-offset: 3px;
+}
+
+label {
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+/* The dashboard currently defines its page styles in a component style tag. */
+.dashboard-container {
+  min-height: 100vh !important;
+  padding: 24px clamp(16px, 3vw, 48px) !important;
+  color: var(--ink) !important;
+  background: var(--paper) !important;
+  font-family: Arial, "Segoe UI", sans-serif !important;
+}
+
+.dashboard-container::before {
+  display: none !important;
+}
+
+.dashboard-container .dash-card {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: clamp(16px, 2vw, 28px) !important;
+  border: 2px solid var(--line) !important;
+  border-radius: 4px !important;
+  color: var(--ink) !important;
+  background: var(--surface) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+.dashboard-container .topbar,
+.dashboard-container .hero-card {
+  border: 2px solid var(--club-green) !important;
+  border-radius: 4px !important;
+  color: var(--ink) !important;
+  background: #e6eee8 !important;
+  box-shadow: none !important;
+}
+
+.dashboard-container .topbar .subtext,
+.dashboard-container .topbar .small-label,
+.dashboard-container .hero-card h2,
+.dashboard-container .hero-card p {
+  color: var(--ink) !important;
+}
+
+.dashboard-container .dash-card > nav,
+.dashboard-container .top-tabs {
+  gap: 10px !important;
+}
+
+.dashboard-container .top-tabs button,
+.dashboard-container .top-tabs .beta-unlock,
+.dashboard-container .dash-card > nav button {
+  min-height: 48px !important;
+  border: 2px solid var(--club-green) !important;
+  border-radius: 3px !important;
+  color: var(--club-green) !important;
+  background: #fff !important;
+  text-decoration: none !important;
+}
+
+.dashboard-container .top-tabs button.active,
+.dashboard-container .dash-card > nav button.active,
+.dashboard-container .top-tabs .beta-unlock.active {
+  color: #fff !important;
+  background: var(--club-green) !important;
+}
+
+.dashboard-container h1,
+.dashboard-container h2,
+.dashboard-container h3,
+.dashboard-container h4,
+.dashboard-container h5,
+.dashboard-container strong,
+.dashboard-container .match-title,
+.dashboard-container .player-name,
+.dashboard-container .profile-line strong,
+.dashboard-container .profile-card h4,
+.dashboard-container .settings-card h4,
+.dashboard-container .recent-match strong,
+.dashboard-container .summary-pill strong {
+  color: var(--ink) !important;
+}
+
+.dashboard-container p,
+.dashboard-container small,
+.dashboard-container th,
+.dashboard-container td,
+.dashboard-container .profile-line,
+.dashboard-container .summary-card span,
+.dashboard-container .summary-pill span,
+.dashboard-container .section-heading p {
+  color: var(--ink-muted) !important;
+}
+
+.dashboard-container .summary-card,
+.dashboard-container .profile-card,
+.dashboard-container .settings-card,
+.dashboard-container .match-card,
+.dashboard-container .recent-match,
+.dashboard-container .summary-pill,
+.dashboard-container .player-session-card,
+.dashboard-container .player-session-header,
+.dashboard-container .player-session-stat,
+.dashboard-container .player-session-panel,
+.dashboard-container .player-current-match,
+.dashboard-container .player-history-match,
+.dashboard-container .achievement-group,
+.dashboard-container .achievement-card,
+.dashboard-container .account-form,
+.dashboard-container .account-export,
+.dashboard-container .beta-request-card {
+  border: 2px solid var(--line) !important;
+  border-radius: 4px !important;
+  color: var(--ink) !important;
+  background: var(--surface) !important;
+  box-shadow: none !important;
+}
+
+.dashboard-container .settings-card {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+.dashboard-container .player-session-header,
+.dashboard-container .player-session-panel {
+  width: 100% !important;
+  max-width: none !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+.dashboard-container .player-session-kicker,
+.dashboard-container .player-current-match-court,
+.dashboard-container .section-kicker,
+.dashboard-container .player-session-queue-item.is-you,
+.dashboard-container .player-current-match-lineup > span.is-you,
+.dashboard-container .player-history-match .is-you {
+  color: #123f2c !important;
+}
+
+.dashboard-container .player-session-queue-item,
+.dashboard-container .player-current-match-lineup > span:not(.player-current-match-separator):not(.player-current-match-versus),
+.dashboard-container .achievement-card p,
+.dashboard-container .achievement-card .achievement-tagline,
+.dashboard-container .achievement-state,
+.dashboard-container .achievement-empty {
+  color: var(--ink-muted) !important;
+}
+
+.dashboard-container .leaderboard-table th,
+.dashboard-container .leaderboard-table td,
+.dashboard-container th,
+.dashboard-container td {
+  border-color: var(--line) !important;
+  color: var(--ink) !important;
+}
+
+.dashboard-container .leaderboard-table th {
+  background: #e6eee8 !important;
+}
+
+.dashboard-container .btn-primary,
+.dashboard-container .beta-request-card .beta-unlock {
+  min-height: 48px !important;
+  border: 2px solid var(--club-green) !important;
+  border-radius: 3px !important;
+  color: #fff !important;
+  background: var(--club-green) !important;
+}
+
+.dashboard-container .btn-primary.secondary,
+.dashboard-container .logout-btn {
+  border: 2px solid var(--club-green) !important;
+  color: var(--club-green) !important;
+  background: #fff !important;
+}
+
+.dashboard-container .account-form label {
+  color: var(--ink) !important;
+  font-size: 1rem !important;
+}
+
+.dashboard-container .account-form input,
+.dashboard-container .account-form textarea {
+  min-height: 48px !important;
+  border: 2px solid #53645a !important;
+  color: var(--ink) !important;
+  background: #fff !important;
+}
+
+.dashboard-container input,
+.dashboard-container select,
+.dashboard-container textarea {
+  min-height: 48px !important;
+  border: 2px solid #53645a !important;
+  border-radius: 3px !important;
+  color: var(--ink) !important;
+  background: #fff !important;
+}
+
+.dashboard-container button {
+  min-height: 48px !important;
+  border-radius: 3px !important;
+}
+
+.dashboard-container label,
+.dashboard-container small,
+.dashboard-container th,
+.dashboard-container td,
+.dashboard-container .player-session-kicker,
+.dashboard-container .player-session-panel-heading > span,
+.dashboard-container .player-session-status,
+.dashboard-container .player-live-badge,
+.dashboard-container .achievement-state,
+.dashboard-container .account-form small {
+  font-size: 1rem !important;
+}
+
+.dashboard-container .active-match-page {
+  width: 100% !important;
+  padding: 18px 0 !important;
+  color: var(--ink) !important;
+}
+
+.dashboard-container .active-match-page > div {
+  max-width: none !important;
+  color: var(--ink) !important;
+  background: var(--surface-muted) !important;
+  border: 2px solid var(--line) !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+}
+
+.dashboard-container .active-match-page > div div,
+.dashboard-container .active-match-page > div p,
+.dashboard-container .active-match-page > div h4,
+.dashboard-container .active-match-page > div label {
+  color: var(--ink) !important;
+}
+
+.dashboard-container .active-match-page input,
+.dashboard-container .active-match-page select {
+  min-width: 0;
+  color: var(--ink) !important;
+  background: #fff !important;
+}
+
+.dashboard-container .error-banner,
+.organiser-error,
+.club-membership-alert,
+.auth-error {
+  border: 2px solid #741b16 !important;
+  border-radius: 3px !important;
+  color: var(--error-ink) !important;
+  background: var(--error-surface) !important;
+  text-align: left !important;
+}
+
+.dashboard-container .account-success,
+.club-membership-success,
+.organiser-success,
+.auth-success {
+  border: 2px solid #245b3c !important;
+  border-radius: 3px !important;
+  color: var(--success-ink) !important;
+  background: var(--success-surface) !important;
+}
+
+.dashboard-alert-dismiss {
+  flex: none;
+  min-height: 44px !important;
+  border: 2px solid currentColor !important;
+  color: inherit !important;
+  background: #fff !important;
+}
+
+.dashboard-container .error-banner,
+.dashboard-container .account-success,
+.club-membership-alert,
+.club-membership-success {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+@media (max-width: 600px) {
+  .dashboard-container {
+    padding: 12px !important;
+  }
+}
+
+.auth-page {
+  min-height: 100vh;
+  padding: clamp(16px, 3vw, 40px);
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.auth-card {
+  width: 100%;
+  min-height: calc(100vh - clamp(32px, 6vw, 80px));
+  border: 2px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+.auth-header {
+  padding: clamp(24px, 4vw, 48px);
+  border-bottom: 3px solid var(--club-green);
+  color: var(--ink);
+  background: #e6eee8;
+}
+
+.auth-club-label {
+  margin: 0 0 8px;
+  color: var(--club-green);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.auth-header h1 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(2rem, 4vw, 3rem);
+  letter-spacing: 0;
+}
+
+.auth-header > p:last-child {
+  max-width: 70ch;
+  margin: 12px 0 0;
+  color: var(--ink-muted);
+}
+
+.auth-body {
+  display: grid;
+  gap: 20px;
+  padding: clamp(20px, 4vw, 48px);
+}
+
+.auth-body h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.auth-body .auth-help,
+.auth-switch-hint {
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+.auth-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.auth-switch button {
+  min-width: 170px;
+  border: 2px solid var(--club-green);
+  color: var(--club-green);
+  background: #fff;
+}
+
+.auth-switch button.active {
+  color: #fff;
+  background: var(--club-green);
+}
+
+.auth-form {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.auth-form input,
+.auth-form select {
+  width: 100%;
+}
+
+.auth-primary {
+  min-height: 56px;
+  margin-top: 8px;
+  font-size: 1.05rem;
+}
+
+.auth-forgot,
+.auth-back,
+.auth-switch-hint button {
+  width: fit-content;
+  border: 2px solid var(--club-green);
+  color: var(--club-green);
+  background: #fff;
+  text-decoration: underline;
+}
+
+.auth-switch-hint button {
+  min-height: 44px;
+}
+
+.auth-message {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+}
+
+.auth-dismiss {
+  flex: none;
+  min-height: 44px;
+  border: 2px solid currentColor;
+  color: inherit;
+  background: #fff;
+}
+
+.auth-optional {
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+
+@media (max-width: 700px) {
+  .auth-form {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-switch button {
+    flex: 1 1 100%;
+  }
+}
+
+.organiser-shell {
+  min-height: 100vh !important;
+  padding: 20px clamp(14px, 2.5vw, 40px) 40px !important;
+  color: var(--ink) !important;
+  background: var(--paper) !important;
+  font-family: Arial, "Segoe UI", sans-serif !important;
+}
+
+.organiser-shell::before {
+  display: none !important;
+}
+
+.organiser-topbar,
+.organiser-workspace-nav,
+.organiser-club-context,
+.organiser-card,
+.organiser-error,
+.organiser-success {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+.organiser-card,
+.organiser-club-context {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  border: 2px solid var(--line) !important;
+  border-radius: 4px !important;
+  color: var(--ink) !important;
+  background: var(--surface) !important;
+  box-shadow: none !important;
+}
+
+.organiser-shell h1,
+.organiser-shell h2,
+.organiser-shell h3,
+.organiser-shell h4,
+.organiser-shell p,
+.organiser-shell label,
+.organiser-shell strong,
+.organiser-shell small,
+.organiser-shell time,
+.organiser-shell td,
+.organiser-shell th,
+.organiser-shell .organiser-muted,
+.organiser-shell .organiser-eyebrow,
+.organiser-shell .organiser-detail-line,
+.organiser-shell .organiser-form label,
+.organiser-shell .organiser-court-setup label,
+.organiser-shell .organiser-score-entry label,
+.organiser-shell .organiser-proposal-note,
+.organiser-shell .organiser-help,
+.organiser-shell .organiser-lineup-editor {
+  color: var(--ink) !important;
+}
+
+.organiser-shell .organiser-topbar p,
+.organiser-shell .organiser-section-heading p,
+.organiser-shell .organiser-subcard > .organiser-section-heading p,
+.organiser-shell .organiser-session-row small,
+.organiser-shell .organiser-roster-row small,
+.organiser-shell .organiser-player-option small {
+  color: var(--ink-muted) !important;
+}
+
+.organiser-shell .organiser-subcard,
+.organiser-shell .organiser-match-controls,
+.organiser-shell .organiser-session-row,
+.organiser-shell .organiser-roster-row,
+.organiser-shell .organiser-summary-match,
+.organiser-shell .organiser-empty,
+.organiser-shell .organiser-waiting-for-match {
+  border: 2px solid var(--line) !important;
+  border-radius: 4px !important;
+  color: var(--ink) !important;
+  background: var(--surface-muted) !important;
+  box-shadow: none !important;
+}
+
+.organiser-shell .organiser-workspace-nav {
+  border: 2px solid var(--line) !important;
+  border-radius: 4px !important;
+  background: var(--surface) !important;
+}
+
+.organiser-shell .organiser-workspace-nav button {
+  min-height: 48px;
+  border: 2px solid var(--club-green);
+  border-radius: 3px;
+  color: var(--club-green);
+  background: #fff;
+}
+
+.organiser-shell .organiser-workspace-nav button.active {
+  color: #fff !important;
+  background: var(--club-green) !important;
+}
+
+.organiser-shell .organiser-button {
+  min-height: 48px !important;
+  border: 2px solid var(--club-green) !important;
+  border-radius: 3px !important;
+  color: #fff !important;
+  background: var(--club-green) !important;
+}
+
+.organiser-shell .organiser-button.secondary,
+.organiser-shell .organiser-back,
+.organiser-shell .organiser-text-button {
+  border: 2px solid var(--club-green) !important;
+  color: var(--club-green) !important;
+  background: #fff !important;
+}
+
+.organiser-shell .organiser-button.danger {
+  border-color: #741b16 !important;
+  color: #741b16 !important;
+  background: #fff !important;
+}
+
+.organiser-shell .organiser-form input,
+.organiser-shell .organiser-form select,
+.organiser-shell .organiser-club-context select,
+.organiser-shell .organiser-club-manager select,
+.organiser-shell .organiser-club-manager input,
+.organiser-shell .organiser-court-setup select,
+.organiser-shell .organiser-player-option select,
+.organiser-shell .organiser-court-count,
+.organiser-shell .organiser-score-entry input,
+.organiser-shell .organiser-score-entry select,
+.organiser-shell .organiser-lineup-editor select {
+  min-height: 48px !important;
+  border: 2px solid #53645a !important;
+  border-radius: 3px !important;
+  color: var(--ink) !important;
+  background: #fff !important;
+  font-size: 1rem !important;
+}
+
+.organiser-shell .organiser-form label,
+.organiser-shell .organiser-court-setup label,
+.organiser-shell .organiser-score-entry label {
+  font-size: 1rem !important;
+}
+
+.organiser-shell small,
+.organiser-shell .organiser-eyebrow,
+.organiser-shell .organiser-status,
+.organiser-shell .organiser-court-status,
+.organiser-shell .organiser-elapsed-time,
+.organiser-shell .organiser-queue-timer,
+.organiser-shell .organiser-proposal-note span,
+.organiser-shell .organiser-help,
+.organiser-shell .organiser-player-option small {
+  font-size: 1rem !important;
+  letter-spacing: normal !important;
+}
+
+.organiser-shell .organiser-court {
+  border: 2px solid var(--line) !important;
+  border-radius: 4px !important;
+  color: var(--ink) !important;
+  background: #fff !important;
+}
+
+.organiser-shell .organiser-court h3,
+.organiser-shell .organiser-court-status,
+.organiser-shell .organiser-court-status.is-playing,
+.organiser-shell .organiser-court-status.is-proposed,
+.organiser-shell .organiser-live-indicator .organiser-eyebrow,
+.organiser-shell .organiser-match-elapsed,
+.organiser-shell .organiser-elapsed-time,
+.organiser-shell .organiser-match-elapsed time,
+.organiser-shell .organiser-queue-timer,
+.organiser-shell .organiser-proposed-players strong,
+.organiser-shell .organiser-proposed-players span,
+.organiser-shell .organiser-lineup-editor summary,
+.organiser-shell .organiser-summary-table th {
+  color: var(--ink) !important;
+}
+
+.organiser-shell .organiser-status.status-active,
+.organiser-shell .organiser-status.status-scheduled,
+.organiser-shell .organiser-status.status-completed {
+  border: 2px solid var(--line) !important;
+  color: var(--ink) !important;
+  background: #fff !important;
+}
+
+.organiser-shell .organiser-court-image {
+  height: 110px;
+  fill: #77937e !important;
+  stroke: #17231e !important;
+}
+
+.organiser-shell .organiser-court-image .organiser-court-net {
+  stroke: #17231e !important;
+}
+
+.organiser-shell .organiser-proposed-players > div {
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: #fff !important;
+}
+
+.organiser-shell .organiser-proposed-players span {
+  font-size: 1rem !important;
+}
+
+.organiser-shell .organiser-live-court {
+  gap: 8px;
+}
+
+.organiser-shell .organiser-match-controls {
+  gap: 8px;
+  padding: 10px;
+}
+
+.organiser-shell .organiser-match-elapsed {
+  min-height: 44px;
+  border: 2px solid var(--line);
+  background: #fff;
+}
+
+.organiser-shell .organiser-score-entry {
+  gap: 8px;
+}
+
+.organiser-shell .organiser-score-entry input,
+.organiser-shell .organiser-score-entry select {
+  min-height: 44px !important;
+}
+
+.organiser-shell .organiser-session-row:hover {
+  border-color: var(--club-green) !important;
+  background: var(--surface-muted) !important;
+}
+
+.organiser-shell .organiser-error,
+.organiser-shell .organiser-success {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  text-align: left;
+}
+
+.organiser-alert-dismiss {
+  flex: none;
+  min-height: 44px;
+  border: 2px solid currentColor;
+  color: inherit;
+  background: #fff;
+}
+
+.club-membership {
+  border: 2px solid var(--line) !important;
+  border-radius: 4px !important;
+  color: var(--ink) !important;
+  background: var(--surface) !important;
+}
+
+.club-membership-heading h4,
+.club-membership-heading p,
+.club-membership-empty,
+.club-membership-kicker,
+.club-membership-status {
+  color: var(--ink) !important;
+}
+
+.club-membership-list li {
+  min-height: 48px;
+  border: 2px solid var(--line) !important;
+  border-radius: 3px !important;
+  color: var(--ink) !important;
+  background: var(--surface-muted) !important;
+}
+
+.club-membership-status.approved {
+  color: #144b31 !important;
+}
+
+.club-membership-form label {
+  color: var(--ink) !important;
+  font-size: 1rem !important;
+}
+
+.club-membership-form input,
+.club-membership-form select {
+  min-height: 48px;
+  border: 2px solid #53645a !important;
+  border-radius: 3px !important;
+  color: var(--ink) !important;
+  background: #fff !important;
+}
+
+.club-membership-form button {
+  min-height: 48px;
+  border: 2px solid var(--club-green) !important;
+  border-radius: 3px !important;
+  color: #fff !important;
+  background: var(--club-green) !important;
+}
+
+.club-membership-alert,
+.club-membership-success {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.club-membership-dismiss {
+  flex: none;
+  min-height: 44px;
+  border: 2px solid currentColor !important;
+  color: inherit !important;
+  background: #fff !important;
+}
+
+.session-join-page {
+  min-height: 100vh !important;
+  padding: clamp(16px, 3vw, 40px) !important;
+  color: var(--ink) !important;
+  background: var(--paper) !important;
+  font-family: Arial, "Segoe UI", sans-serif !important;
+}
+
+.session-join-card {
+  width: 100% !important;
+  min-height: calc(100vh - clamp(32px, 6vw, 80px));
+  padding: clamp(20px, 4vw, 48px) !important;
+  border: 2px solid var(--line) !important;
+  border-radius: 4px !important;
+  color: var(--ink) !important;
+  background: var(--surface) !important;
+  box-shadow: none !important;
+}
+
+.session-join-card h1,
+.session-join-card p,
+.session-join-kicker {
+  color: var(--ink) !important;
+}
+
+.session-join-kicker {
+  font-size: 1rem !important;
+  letter-spacing: normal !important;
+}
+
+.session-join-options,
+.session-guest-form {
+  width: min(100%, 900px);
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  align-items: end;
+}
+
+.session-guest-form label {
+  grid-column: 1 / -1;
+}
+
+.session-guest-form input {
+  min-height: 48px;
+  border: 2px solid #53645a !important;
+  border-radius: 3px !important;
+}
+
+.session-join-card .session-join-button,
+.session-join-card .session-join-secondary {
+  min-height: 48px !important;
+  border: 2px solid var(--club-green) !important;
+  border-radius: 3px !important;
+  color: #fff !important;
+  background: var(--club-green) !important;
+}
+
+.session-join-card .session-join-secondary {
+  color: var(--club-green) !important;
+  background: #fff !important;
+}
+
+@media (min-width: 900px) {
+  .organiser-shell .organiser-court-grid.live {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    align-items: start;
+    gap: 10px;
+  }
+
+  .organiser-shell .organiser-court-grid.live > .organiser-court,
+  .organiser-shell .organiser-court-grid.live > .organiser-live-court {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 899px) and (min-width: 621px) {
+  .organiser-shell .organiser-court-grid.live {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 760px) {
+  .organiser-shell {
+    padding: 14px !important;
+  }
+}
+
+@media (max-width: 620px) {
+  .organiser-shell .organiser-court-grid.live {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

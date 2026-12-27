@@ -71,6 +71,8 @@ export interface SettingsPageProps {
     onSaveBio: (event: FormEvent<HTMLFormElement>) => void;
     error: string;
     message: string;
+    onDismissError: () => void;
+    onDismissMessage: () => void;
     busy: boolean;
     currentPassword: string;
     newPassword: string;
@@ -99,6 +101,7 @@ export interface ActiveMatchPageProps {
     username: string;
     endingMatchId: string | null;
     matchActionError: string;
+    onDismissMatchActionError: () => void;
     matchTimer: string;
     newPlayerName: string;
     setNewPlayerName: Dispatch<SetStateAction<string>>;

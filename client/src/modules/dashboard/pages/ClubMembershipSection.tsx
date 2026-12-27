@@ -105,8 +105,18 @@ const ClubMembershipSection = () => {
                     <p>Request to join a club with the invite code shared by its organiser.</p>
                 </div>
             </div>
-            {error && <div className="club-membership-alert" role="alert">{error}</div>}
-            {message && <div className="club-membership-success" role="status">{message}</div>}
+            {error && (
+                <div className="club-membership-alert" role="alert">
+                    <span>{error}</span>
+                    <button className="club-membership-dismiss" type="button" onClick={() => setError('')}>Dismiss</button>
+                </div>
+            )}
+            {message && (
+                <div className="club-membership-success" role="status">
+                    <span>{message}</span>
+                    <button className="club-membership-dismiss" type="button" onClick={() => setMessage('')}>Dismiss</button>
+                </div>
+            )}
             {memberships.length ? (
                 <ul className="club-membership-list">
                     {memberships.map((membership) => (

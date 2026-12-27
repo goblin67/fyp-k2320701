@@ -8,6 +8,8 @@ const SettingsPage = ({
     onSaveBio,
     error,
     message,
+    onDismissError,
+    onDismissMessage,
     busy,
     currentPassword,
     newPassword,
@@ -25,8 +27,18 @@ const SettingsPage = ({
 }: SettingsPageProps) => (
     <section>
         <h3>Settings</h3>
-        {error && <div className="error-banner" role="alert">{error}</div>}
-        {message && <div className="account-success" role="status">{message}</div>}
+        {error && (
+            <div className="error-banner settings-alert" role="alert">
+                <span>{error}</span>
+                <button type="button" className="dashboard-alert-dismiss" onClick={onDismissError}>Dismiss</button>
+            </div>
+        )}
+        {message && (
+            <div className="account-success settings-alert" role="status">
+                <span>{message}</span>
+                <button type="button" className="dashboard-alert-dismiss" onClick={onDismissMessage}>Dismiss</button>
+            </div>
+        )}
         <div className="settings-card account-settings">
             <form className="account-form" onSubmit={onSaveBio}>
                 <h5>Profile bio</h5>

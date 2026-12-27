@@ -964,7 +964,12 @@ const Dashboard = ({ onLogout, hasOrganiserAccess }: DashboardProps) => {
             </style>
 
             <div className="dash-card">
-                {errorMessage && <div className="error-banner">{errorMessage}</div>}
+                {errorMessage && (
+                    <div className="error-banner" role="alert">
+                        <span>{errorMessage}</span>
+                        <button type="button" className="dashboard-alert-dismiss" onClick={() => setErrorMessage('')}>Dismiss</button>
+                    </div>
+                )}
                 
                 <header className="topbar">
                     <div>
@@ -1090,6 +1095,8 @@ const Dashboard = ({ onLogout, hasOrganiserAccess }: DashboardProps) => {
                         onSaveBio={handleSaveBio}
                         error={accountActionError}
                         message={accountActionMessage}
+                        onDismissError={() => setAccountActionError('')}
+                        onDismissMessage={() => setAccountActionMessage('')}
                         busy={accountActionBusy}
                         currentPassword={currentPassword}
                         newPassword={newPassword}
@@ -1125,6 +1132,7 @@ const Dashboard = ({ onLogout, hasOrganiserAccess }: DashboardProps) => {
                         username={userStats.username}
                         endingMatchId={endingMatchId}
                         matchActionError={matchActionError}
+                        onDismissMatchActionError={() => setMatchActionError('')}
                         matchTimer={formatTimer(matchTimer)}
                         newPlayerName={newPlayerName}
                         setNewPlayerName={setNewPlayerName}

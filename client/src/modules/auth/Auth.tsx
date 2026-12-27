@@ -35,16 +35,20 @@ const Auth = ({ onLoginSuccess }: AuthProps) => {
     const nextPath = searchParams.get('next');
     const sessionJoinPath = nextPath?.startsWith('/join/') ? nextPath : null;
     const [isLogin, setIsLogin] = useState(() => searchParams.get('mode') !== 'register');
+    const [showPasswordReset, setShowPasswordReset] = useState(false);
     const [formData, setFormData] = useState<AuthFormData>({ username: '', password: '' });
+    const [resetUsername, setResetUsername] = useState('');
     const [clubs, setClubs] = useState<PublicClub[]>([]);
     const [error, setError] = useState(() =>
         searchParams.get('sessionExpired') === '1'
             ? 'Your login needs to be renewed. Please sign in again to continue.'
             : ''
     );
+    const [notice, setNotice] = useState('');
+    const [busy, setBusy] = useState(false);
 
     useEffect(() => {
-        if (isLogin || sessionJoinPath) return;
+        if (isLogin || sessionJoinPath || showPasswordReset) return;
         let cancelled = false;
         const loadClubs = async () => {
             try {
@@ -60,13 +64,21 @@ const Auth = ({ onLoginSuccess }: AuthProps) => {
         return () => {
             cancelled = true;
         };
-    }, [isLogin, sessionJoinPath]);
+    }, [isLogin, sessionJoinPath, showPasswordReset]);
 
-    const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
+    const changeMode = (nextIsLogin: boolean) => {
+        setError('');
+        setNotice('');
+        setIsLogin(nextIsLogin);
+        setShowPasswordReset(false);
+    };
+
+    const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        setError('');
+        setNotice('');
+        setBusy(true);
         const endpoint = isLogin ? '/api/auth/login' : '/api/auth/register';
-        const url = `${import.meta.env.VITE_BACKEND_URL}${endpoint}`;
-
         const payload = isLogin ? formData : {
             username: formData.username,
             password: formData.password,
@@ -76,14 +88,13 @@ const Auth = ({ onLoginSuccess }: AuthProps) => {
         };
 
         try {
-            const res = await fetch(url, {
+            const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}${endpoint}`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             });
-            const data = await res.json() as AuthResponse;
-
-            if (!res.ok) throw new Error(data.error ?? 'Something went wrong');
+            const data = await response.json() as AuthResponse;
+            if (!response.ok) throw new Error(data.error ?? 'Something went wrong');
 
             if (isLogin) {
                 if (!data.token || !data.username || !data.role) throw new Error('Invalid login response');
@@ -92,132 +103,158 @@ const Auth = ({ onLoginSuccess }: AuthProps) => {
                 localStorage.setItem('role', data.role);
                 const organiserAccess = data.organiserAccess ?? data.role === 'organiser';
                 localStorage.setItem('organiserAccess', String(organiserAccess));
-                if (onLoginSuccess) onLoginSuccess(data.role, organiserAccess);
+                onLoginSuccess?.(data.role, organiserAccess);
                 navigate(sessionJoinPath ?? '/');
             } else {
-                alert(`Account created! Please login.${formData.clubId ? ' Your club membership request will be pending until an organiser approves it.' : ''}`);
                 setIsLogin(true);
                 setFormData({ username: '', password: '', age: '', level: 'Beginner' });
+                setNotice(`Account created. Please sign in.${formData.clubId ? ' Your club membership request will be pending until an organiser approves it.' : ''}`);
             }
-        } catch (err) {
-            setError(getErrorMessage(err));
+        } catch (requestError) {
+            setError(getErrorMessage(requestError));
+        } finally {
+            setBusy(false);
         }
     };
 
-    return (
-        <div className="auth-page">
-            <style>{`
-                .auth-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; position: relative; isolation: isolate; overflow: hidden; background: radial-gradient(ellipse at 85% 12%, rgba(98,215,223,.12), transparent 30rem), #080d11; padding: 24px; font-family: Inter, 'Segoe UI', sans-serif; }
-                .auth-page::before { content: ''; position: absolute; z-index: -1; inset: -20%; opacity: .14; background: linear-gradient(90deg, transparent 49.8%, #a8c0c5 50%, transparent 50.2%), linear-gradient(0deg, transparent 49.8%, #a8c0c5 50%, transparent 50.2%), linear-gradient(90deg, transparent 24.9%, #a8c0c5 25%, transparent 25.1%, transparent 74.9%, #a8c0c5 75%, transparent 75.1%); transform: perspective(800px) rotate(-17deg) scale(1.25); }
-                .auth-card { width: min(500px, 100%); background: rgba(15, 23, 28, .96); border: 1px solid rgba(190,215,222,.16); border-radius: 14px; box-shadow: 0 28px 90px rgba(0,0,0,.48); overflow: hidden; backdrop-filter: blur(16px); }
-                .auth-header { position: relative; overflow: hidden; background: linear-gradient(115deg, #c8f169, #62d7df); padding: 30px 30px 27px; color: #101914; }
-                .auth-header::after { content: ''; position: absolute; width: 190px; height: 190px; right: -52px; top: -86px; border: 1px solid rgba(11,25,24,.25); border-radius: 50%; box-shadow: 0 0 0 14px rgba(11,25,24,.06), 0 0 0 36px rgba(11,25,24,.05); }
-                .auth-header h1 { position: relative; z-index: 1; margin: 0; font-size: 2rem; letter-spacing: 0.1em; text-transform: uppercase; }
-                .auth-header p { position: relative; z-index: 1; margin: 10px 0 0; color: rgba(16,25,20,.78); font-size: 0.95rem; }
-                .auth-body { padding: 28px 30px 30px; display: grid; gap: 20px; }
-                .auth-switch { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 5px; border: 1px solid rgba(190,215,222,.12); border-radius: 8px; background: #0a1115; }
-                .auth-switch button { flex: 1; border: 1px solid transparent; border-radius: 9px; background: transparent; color: #9aabb2; cursor: pointer; font-weight: 700; }
-                .auth-switch button.active { color: #101914; background: #c8f169; }
-                .auth-form { display: grid; gap: 14px; }
-                .auth-form input, .auth-form select { width: 100%; padding: 13px 15px; border-radius: 7px; border: 1px solid rgba(190,215,222,.16); background: #0b1216; color: #eef5f5; font-size: 0.95rem; }
-                .auth-form input:focus, .auth-form select:focus { outline: 2px solid rgba(98,215,223,.6); outline-offset: 1px; border-color: #62d7df; }
-                .auth-form input::placeholder, .auth-form select { color: #90a4aa; }
-                .auth-form button { border: 1px solid #c8f169; border-radius: 7px; padding: 14px 16px; background: #c8f169; color: #101914; font-weight: 800; cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease; }
-                .auth-form button:hover { transform: translateY(-1px); box-shadow: 0 8px 26px rgba(200,241,105,.2); }
-                .auth-footer { color: #a7b7bb; font-size: 0.95rem; text-align: center; }
-                .auth-footer span { color: #62d7df; cursor: pointer; font-weight: 700; }
-                .auth-error { color: #ffaaa7; padding: 12px 16px; border-radius: 10px; background: rgba(255,109,105,.1); border: 1px solid rgba(255,109,105,.28); }
-            `}</style>
+    const requestPasswordReset = async (username: string): Promise<string> => {
+        // TODO: Replace this UI-only boundary with a password-reset API when the service is available.
+        return `Password reset is not connected yet. No reset email was sent for ${username}. Please contact your club organiser for help signing in.`;
+    };
 
-            <div className="auth-card">
-                <div className="auth-header">
-                    <h1>COURT SYNC</h1>
-                    <p>{sessionJoinPath
-                        ? isLogin
-                            ? 'Sign in to join the session you scanned.'
-                            : 'Create your account, then sign in to join the session.'
-                        : isLogin
-                            ? 'Sign in to access your player portal and match dashboard.'
-                            : 'Create your account to join sessions and track your progress.'}</p>
-                </div>
+    const handleResetRequest = async (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        setError('');
+        setNotice(await requestPasswordReset(resetUsername.trim()));
+    };
+
+    return (
+        <main className="auth-page">
+            <section className="auth-card" aria-labelledby="auth-title">
+                <header className="auth-header">
+                    <p className="auth-club-label">COURTSYNC · BADMINTON CLUB</p>
+                    <h1 id="auth-title">Welcome to CourtSync</h1>
+                    <p>{showPasswordReset
+                        ? 'Get clear instructions for help accessing your account.'
+                        : sessionJoinPath
+                            ? 'Sign in or create an account to join this session.'
+                            : 'Sign in to see your sessions, matches and club information.'}</p>
+                </header>
 
                 <div className="auth-body">
-                    {error && <div className="auth-error">{error}</div>}
+                    {error && (
+                        <div className="auth-message auth-error" role="alert">
+                            <span>{error}</span>
+                            <button type="button" className="auth-dismiss" aria-label="Dismiss error" onClick={() => setError('')}>Dismiss</button>
+                        </div>
+                    )}
+                    {notice && (
+                        <div className="auth-message auth-success" role="status">
+                            <span>{notice}</span>
+                            <button type="button" className="auth-dismiss" aria-label="Dismiss message" onClick={() => setNotice('')}>Dismiss</button>
+                        </div>
+                    )}
 
-                    <div className="auth-switch">
-                        <button className={isLogin ? 'active' : ''} onClick={() => { setError(''); setIsLogin(true); }}>Login</button>
-                        <button className={!isLogin ? 'active' : ''} onClick={() => { setError(''); setIsLogin(false); }}>Register</button>
-                    </div>
-
-                    <form className="auth-form" onSubmit={handleSubmit}>
-                        <input
-                            type="text"
-                            placeholder="Username"
-                            required
-                            value={formData.username}
-                            onChange={(e) => setFormData({ ...formData, username: e.target.value })}
-                        />
-                        <input
-                            type="password"
-                            placeholder="Password"
-                            required
-                            value={formData.password}
-                            onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                        />
-                        {!isLogin && (
-                            <>
+                    {showPasswordReset ? (
+                        <>
+                            <h2>Forgot your password?</h2>
+                            <p className="auth-help">Enter your username. Password-reset emails are not available yet; we’ll show you how to get help.</p>
+                            <form className="auth-form" onSubmit={(event) => void handleResetRequest(event)}>
+                                <label htmlFor="reset-username">Username</label>
                                 <input
-                                    type="number"
-                                    placeholder="Age"
-                                    value={formData.age || ''}
-                                    onChange={(e) => setFormData({ ...formData, age: e.target.value })}
+                                    id="reset-username"
+                                    autoComplete="username"
+                                    required
+                                    value={resetUsername}
+                                    onChange={(event) => setResetUsername(event.target.value)}
                                 />
-                                <select
-                                    value={formData.level || 'Beginner'}
-                                    onChange={(e) => setFormData({ ...formData, level: e.target.value })}
-                                >
-                                    <option value="Beginner">Beginner</option>
-                                    <option value="Weekly casual">Weekly casual</option>
-                                    <option value="Tier 1/2/3 BE">Tier 1/2/3 BE</option>
-                                    <option value="Bi-weekly casual">Bi-weekly casual</option>
-                                    <option value="Occasional tournament player">Occasional tournament player</option>
-                                    <option value="ISO medal holder">ISO medal holder</option>
-                                    <option value="Badminton England rated">Badminton England rated</option>
-                                </select>
-                                {!sessionJoinPath && (
-                                    <select
-                                        value={formData.clubId || ''}
-                                        onChange={(e) => setFormData({ ...formData, clubId: e.target.value, clubCode: '' })}
-                                    >
-                                        <option value="">Join a club later (optional)</option>
-                                        {clubs.map((club) => <option key={club.id} value={club.id}>{club.name}</option>)}
-                                    </select>
-                                )}
-                                {!sessionJoinPath && formData.clubId && (
-                                    <input
-                                        type="text"
-                                        placeholder="Club invite code"
-                                        autoComplete="off"
-                                        required
-                                        value={formData.clubCode || ''}
-                                        onChange={(e) => setFormData({ ...formData, clubCode: e.target.value })}
-                                    />
-                                )}
-                            </>
-                        )}
-                        <button type="submit">{isLogin ? 'Login' : 'Create Account'}</button>
-                    </form>
+                                <button className="auth-primary" type="submit">Show reset instructions</button>
+                            </form>
+                            <button className="auth-back" type="button" onClick={() => { setShowPasswordReset(false); setError(''); setNotice(''); }}>
+                                Back to sign in
+                            </button>
+                        </>
+                    ) : (
+                        <>
+                            <div className="auth-switch" aria-label="Choose account action">
+                                <button type="button" className={isLogin ? 'active' : ''} aria-pressed={isLogin} onClick={() => changeMode(true)}>Sign in</button>
+                                <button type="button" className={!isLogin ? 'active' : ''} aria-pressed={!isLogin} onClick={() => changeMode(false)}>Create account</button>
+                            </div>
 
-                    <div className="auth-footer">
-                        {isLogin ? (
-                            <span onClick={() => setIsLogin(false)}>Need an account? Register</span>
-                        ) : (
-                            <span onClick={() => setIsLogin(true)}>Have an account? Login</span>
-                        )}
-                    </div>
+                            <form className="auth-form" onSubmit={(event) => void handleSubmit(event)}>
+                                <label htmlFor="auth-username">Username</label>
+                                <input
+                                    id="auth-username"
+                                    type="text"
+                                    autoComplete="username"
+                                    required
+                                    value={formData.username}
+                                    onChange={(event) => setFormData({ ...formData, username: event.target.value })}
+                                />
+
+                                <label htmlFor="auth-password">Password</label>
+                                <input
+                                    id="auth-password"
+                                    type="password"
+                                    autoComplete={isLogin ? 'current-password' : 'new-password'}
+                                    minLength={isLogin ? undefined : 8}
+                                    required
+                                    value={formData.password}
+                                    onChange={(event) => setFormData({ ...formData, password: event.target.value })}
+                                />
+
+                                {!isLogin && (
+                                    <>
+                                        <label htmlFor="auth-age">Age <span className="auth-optional">(optional)</span></label>
+                                        <input id="auth-age" type="number" min="1" max="120" value={formData.age || ''} onChange={(event) => setFormData({ ...formData, age: event.target.value })} />
+
+                                        <label htmlFor="auth-level">Playing experience</label>
+                                        <select id="auth-level" value={formData.level || 'Beginner'} onChange={(event) => setFormData({ ...formData, level: event.target.value })}>
+                                            <option value="Beginner">Beginner</option>
+                                            <option value="Weekly casual">Weekly casual</option>
+                                            <option value="Tier 1/2/3 BE">Tier 1/2/3 BE</option>
+                                            <option value="Bi-weekly casual">Bi-weekly casual</option>
+                                            <option value="Occasional tournament player">Occasional tournament player</option>
+                                            <option value="ISO medal holder">ISO medal holder</option>
+                                            <option value="Badminton England rated">Badminton England rated</option>
+                                        </select>
+                                        {!sessionJoinPath && (
+                                            <>
+                                                <label htmlFor="auth-club">Club <span className="auth-optional">(optional)</span></label>
+                                                <select id="auth-club" value={formData.clubId || ''} onChange={(event) => setFormData({ ...formData, clubId: event.target.value, clubCode: '' })}>
+                                                    <option value="">Join a club later</option>
+                                                    {clubs.map((club) => <option key={club.id} value={club.id}>{club.name}</option>)}
+                                                </select>
+                                                {formData.clubId && (
+                                                    <>
+                                                        <label htmlFor="auth-club-code">Club invite code</label>
+                                                        <input id="auth-club-code" type="text" autoComplete="off" required value={formData.clubCode || ''} onChange={(event) => setFormData({ ...formData, clubCode: event.target.value })} />
+                                                    </>
+                                                )}
+                                            </>
+                                        )}
+                                    </>
+                                )}
+                                <button className="auth-primary" type="submit" disabled={busy}>
+                                    {busy ? 'Please wait…' : isLogin ? 'Sign in' : 'Create my account'}
+                                </button>
+                            </form>
+
+                            {isLogin && (
+                                <button className="auth-forgot" type="button" onClick={() => { setError(''); setNotice(''); setShowPasswordReset(true); }}>
+                                    Forgot password?
+                                </button>
+                            )}
+                            <p className="auth-switch-hint">
+                                {isLogin ? 'New to CourtSync?' : 'Already have an account?'}
+                                {' '}
+                                <button type="button" onClick={() => changeMode(!isLogin)}>{isLogin ? 'Create an account' : 'Back to sign in'}</button>
+                            </p>
+                        </>
+                    )}
                 </div>
-            </div>
-        </div>
+            </section>
+        </main>
     );
 };
 

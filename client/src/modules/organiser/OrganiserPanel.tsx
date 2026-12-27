@@ -1361,8 +1361,18 @@ const OrganiserPanel = ({ onLogout, onBackToDashboard }: OrganiserPanelProps) =>
                 </div>
             </header>
 
-            {error && <div className="organiser-error" role="alert">{error}</div>}
-            {notice && <div className="organiser-success" role="status">{notice}</div>}
+            {error && (
+                <div className="organiser-error" role="alert">
+                    <span>{error}</span>
+                    <button className="organiser-alert-dismiss" type="button" onClick={() => setError('')}>Dismiss</button>
+                </div>
+            )}
+            {notice && (
+                <div className="organiser-success" role="status">
+                    <span>{notice}</span>
+                    <button className="organiser-alert-dismiss" type="button" onClick={() => setNotice('')}>Dismiss</button>
+                </div>
+            )}
 
             <nav className="organiser-workspace-nav" aria-label="Organiser sections" role="tablist">
                 <button
@@ -1521,7 +1531,7 @@ const OrganiserPanel = ({ onLogout, onBackToDashboard }: OrganiserPanelProps) =>
                         <div>
                             <span className="organiser-eyebrow">YOUR ORGANISER SESSIONS</span>
                             <h2>Player Stats</h2>
-                            <p>Registered players ranked by current ELO, with results from your sessions.</p>
+                            <p>Registered players ranked by their current rating, with results from your sessions.</p>
                         </div>
                         <button
                             className="organiser-button"
@@ -1541,7 +1551,7 @@ const OrganiserPanel = ({ onLogout, onBackToDashboard }: OrganiserPanelProps) =>
                                     <tr>
                                         <th>Rank</th>
                                         <th>Player</th>
-                                        <th>ELO</th>
+                                        <th>Rating</th>
                                         <th>Games</th>
                                         <th>Wins</th>
                                         <th>Losses</th>

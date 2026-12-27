@@ -5,6 +5,7 @@ const ActiveMatchPage = ({
     username,
     endingMatchId,
     matchActionError,
+    onDismissMatchActionError,
     matchTimer,
     newPlayerName,
     setNewPlayerName,
@@ -23,7 +24,7 @@ const ActiveMatchPage = ({
     onScoreChange,
     onEndMatch
 }: ActiveMatchPageProps) => (
-    <section style={{ textAlign: 'center', padding: '40px 0' }}>
+    <section className="active-match-page" style={{ textAlign: 'center', padding: '40px 0' }}>
         <h2 className="text-green"><span className="player-live-dot" aria-hidden="true" style={{ display: 'inline-block', marginRight: 10, verticalAlign: 'middle' }} />Match in Progress</h2>
         <p style={{ color: '#aaa', marginBottom: '10px' }}>Session: {session.title || 'CourtSync Session'}</p>
         <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', marginBottom: '16px' }}>
@@ -31,7 +32,12 @@ const ActiveMatchPage = ({
                 {endingMatchId === 'session' ? 'Ending Session…' : 'End Session'}
             </button>
         </div>
-        {matchActionError && <div className="error-banner" style={{ margin: '0 auto 20px', maxWidth: '700px' }}>{matchActionError}</div>}
+        {matchActionError && (
+            <div className="error-banner" role="alert" style={{ margin: '0 auto 20px', maxWidth: '700px' }}>
+                <span>{matchActionError}</span>
+                <button type="button" className="dashboard-alert-dismiss" onClick={onDismissMatchActionError}>Dismiss</button>
+            </div>
+        )}
         <div style={{ fontSize: '1.1rem', marginBottom: '20px' }}>
             <p>Live timer: <strong>{matchTimer}</strong></p>
         </div>
