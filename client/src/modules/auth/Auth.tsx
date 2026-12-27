@@ -20,6 +20,7 @@ interface AuthResponse {
     username?: string;
     role?: 'player' | 'organiser';
     organiserAccess?: boolean;
+    isFirstLogin?: boolean;
     error?: string;
 }
 
@@ -103,6 +104,7 @@ const Auth = ({ onLoginSuccess }: AuthProps) => {
                 localStorage.setItem('role', data.role);
                 const organiserAccess = data.organiserAccess ?? data.role === 'organiser';
                 localStorage.setItem('organiserAccess', String(organiserAccess));
+                localStorage.setItem('isFirstLogin', String(data.isFirstLogin === true));
                 onLoginSuccess?.(data.role, organiserAccess);
                 navigate(sessionJoinPath ?? '/');
             } else {

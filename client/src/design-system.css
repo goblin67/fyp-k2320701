@@ -1043,3 +1043,301 @@ label {
     transition-duration: .01ms !important;
   }
 }
+
+/* Shared type hierarchy and flatter content surfaces. */
+.dashboard-container h1,
+.organiser-shell h1 {
+  color: var(--ink) !important;
+  font-size: 28px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+}
+
+.dashboard-container h2,
+.organiser-shell h2 {
+  color: var(--ink) !important;
+  font-size: 28px !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+}
+
+.dashboard-container h3,
+.organiser-shell h3 {
+  color: var(--ink) !important;
+  font-size: 26px !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+}
+
+.dashboard-container h4,
+.organiser-shell h4,
+.dashboard-container h5,
+.organiser-shell h5 {
+  color: #e2eae6 !important;
+  font-size: 19px !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+}
+
+.organiser-shell .organiser-court h3 {
+  font-size: 20px !important;
+}
+
+.dashboard-container .settings-intro h4 {
+  margin: 4px 0 8px !important;
+  font-size: 26px !important;
+  font-weight: 700 !important;
+}
+
+.dashboard-container .section-kicker,
+.dashboard-container .player-session-kicker,
+.organiser-shell .organiser-eyebrow,
+.club-membership-kicker,
+.auth-club-label,
+.session-join-kicker {
+  display: inline-block;
+  color: #6ee7b7 !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: .08em !important;
+  line-height: 1.4 !important;
+  text-transform: uppercase;
+}
+
+.dashboard-container label,
+.dashboard-container .account-form label,
+.dashboard-container .club-membership-form label,
+.organiser-shell label,
+.organiser-shell .organiser-form label,
+.organiser-shell .organiser-court-setup label,
+.organiser-shell .organiser-score-entry label,
+.club-membership label,
+.auth-body label {
+  color: #c8d5cf !important;
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  line-height: 1.45 !important;
+}
+
+.dashboard-container .account-form > p,
+.dashboard-container .account-form small,
+.dashboard-container .account-export p,
+.dashboard-container .settings-intro p,
+.dashboard-container .club-membership-heading p,
+.dashboard-container .club-membership-empty,
+.organiser-shell .organiser-help,
+.organiser-shell .organiser-detail-line,
+.dashboard-container .section-heading p {
+  color: #94a89f !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
+}
+
+.dashboard-container .account-form h5,
+.dashboard-container .account-export h5,
+.dashboard-container .club-membership-heading h4,
+.dashboard-container .profile-card h4 {
+  color: #e2eae6 !important;
+  font-size: 19px !important;
+  font-weight: 600 !important;
+}
+
+.dashboard-container section > h3,
+.organiser-shell .organiser-section-heading h2 {
+  margin-top: 32px;
+}
+
+.dashboard-container .dash-card,
+.dashboard-container .topbar,
+.dashboard-container .hero-card,
+.dashboard-container .summary-card,
+.dashboard-container .profile-card,
+.dashboard-container .settings-card,
+.dashboard-container .match-card,
+.dashboard-container .recent-match,
+.dashboard-container .summary-pill,
+.dashboard-container .player-session-card,
+.dashboard-container .player-session-header,
+.dashboard-container .player-session-stat,
+.dashboard-container .player-session-panel,
+.dashboard-container .player-current-match,
+.dashboard-container .player-history-match,
+.dashboard-container .achievement-group,
+.dashboard-container .achievement-card,
+.dashboard-container .account-form,
+.dashboard-container .account-export,
+.dashboard-container .beta-request-card,
+.dashboard-container .active-match-page > div,
+.dashboard-container .match-history-empty,
+.organiser-shell .organiser-card,
+.organiser-shell .organiser-club-context,
+.organiser-shell .organiser-subcard,
+.organiser-shell .organiser-match-controls,
+.organiser-shell .organiser-session-row,
+.organiser-shell .organiser-roster-row,
+.organiser-shell .organiser-summary-match,
+.organiser-shell .organiser-empty,
+.organiser-shell .organiser-waiting-for-match,
+.organiser-shell .organiser-court,
+.organiser-shell .organiser-workspace-nav,
+.club-membership,
+.session-join-card,
+.auth-card {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.dashboard-container .dash-card {
+  background: var(--surface) !important;
+}
+
+.dashboard-container .topbar,
+.dashboard-container .hero-card,
+.dashboard-container .summary-card,
+.dashboard-container .profile-card,
+.dashboard-container .settings-card,
+.dashboard-container .match-card,
+.dashboard-container .recent-match,
+.dashboard-container .summary-pill,
+.dashboard-container .player-session-card,
+.dashboard-container .player-session-header,
+.dashboard-container .player-session-stat,
+.dashboard-container .player-session-panel,
+.dashboard-container .player-current-match,
+.dashboard-container .player-history-match,
+.dashboard-container .achievement-group,
+.dashboard-container .achievement-card,
+.dashboard-container .account-form,
+.dashboard-container .account-export,
+.dashboard-container .beta-request-card,
+.dashboard-container .active-match-page > div,
+.dashboard-container .match-history-empty,
+.organiser-shell .organiser-card,
+.organiser-shell .organiser-club-context,
+.organiser-shell .organiser-subcard,
+.organiser-shell .organiser-match-controls,
+.organiser-shell .organiser-session-row,
+.organiser-shell .organiser-roster-row,
+.organiser-shell .organiser-summary-match,
+.organiser-shell .organiser-empty,
+.organiser-shell .organiser-waiting-for-match,
+.organiser-shell .organiser-court,
+.organiser-shell .organiser-workspace-nav,
+.club-membership,
+.session-join-card,
+.auth-card {
+  background: var(--surface-muted) !important;
+}
+
+.dashboard-container .settings-card.account-settings {
+  margin-top: 0 !important;
+  padding: 8px 0 0 !important;
+  background: transparent !important;
+}
+
+.dashboard-container .account-settings {
+  gap: 0 !important;
+}
+
+.dashboard-container .account-settings > .account-form,
+.dashboard-container .account-settings > .account-export,
+.dashboard-container .account-settings > .club-membership {
+  margin: 0 !important;
+  padding: 24px 0 0 !important;
+  border-top: 1px solid #2d4038 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+.dashboard-container .account-settings > .account-form:first-child {
+  padding-top: 0 !important;
+  border-top: 0 !important;
+}
+
+.dashboard-container .account-settings > .settings-intro {
+  margin: 32px 0 16px !important;
+  padding: 24px 0 0 !important;
+  border-top: 1px solid #2d4038 !important;
+  border-bottom: 0 !important;
+}
+
+.dashboard-container .settings-intro .section-kicker {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.dashboard-container .account-settings > .settings-intro + .account-form {
+  margin: 0 !important;
+  padding: 0 !important;
+  border-top: 0 !important;
+}
+
+.dashboard-container .account-settings > .danger-zone {
+  margin-top: 24px !important;
+}
+
+.dashboard-container .account-settings > .club-membership {
+  margin-top: 32px !important;
+}
+
+.dashboard-container .account-settings .club-membership-list li {
+  padding: 12px 0 !important;
+  border: 0 !important;
+  border-bottom: 1px solid #2d4038 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+.dashboard-container .account-form .btn-primary {
+  width: auto !important;
+  min-width: 160px !important;
+  justify-self: start !important;
+  padding: 12px 24px !important;
+}
+
+.dashboard-container .error-banner,
+.dashboard-container .account-success,
+.organiser-error,
+.organiser-success,
+.club-membership-alert,
+.club-membership-success,
+.auth-error,
+.auth-success {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.organiser-shell .organiser-status.status-active,
+.organiser-shell .organiser-status.status-scheduled,
+.organiser-shell .organiser-status.status-completed {
+  border: 0 !important;
+}
+
+.auth-card {
+  border-radius: 12px !important;
+}
+
+.session-join-card {
+  border-radius: 8px !important;
+}
+
+.dashboard-container .dash-card,
+.organiser-shell .organiser-card,
+.organiser-shell .organiser-club-context,
+.session-join-card,
+.auth-card {
+  background: var(--surface) !important;
+}
+
+.auth-card h1,
+.session-join-card h1 {
+  font-size: 28px !important;
+  line-height: 1.25 !important;
+}
+
+.auth-card h2,
+.session-join-card h2 {
+  font-size: 26px !important;
+  line-height: 1.3 !important;
+}

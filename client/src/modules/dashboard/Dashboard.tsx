@@ -44,6 +44,7 @@ const readJson = async <T,>(response: Response): Promise<T> => response.json() a
 
 const Dashboard = ({ onLogout, hasOrganiserAccess }: DashboardProps) => {
     const [view, setView] = useState<DashboardView>('overview');
+    const [isFirstLogin] = useState(() => localStorage.getItem('isFirstLogin') === 'true');
     const [showOrganiserPanel, setShowOrganiserPanel] = useState(false);
     const [showBetaAccess, setShowBetaAccess] = useState(false);
     const [userStats, setUserStats] = useState<UserStats>({ username: '', bio: '', loginDays: [], matchHistory: [], completedMatches: 0, pointsFor: 0, pointsAgainst: 0 });
@@ -269,6 +270,10 @@ const Dashboard = ({ onLogout, hasOrganiserAccess }: DashboardProps) => {
 
     useEffect(() => {
         fetchData();
+    }, []);
+
+    useEffect(() => {
+        localStorage.removeItem('isFirstLogin');
     }, []);
 
     useEffect(() => {
@@ -1041,7 +1046,7 @@ const Dashboard = ({ onLogout, hasOrganiserAccess }: DashboardProps) => {
 
                 <section className="hero-card">
                     <div>
-                        <h2>WELCOME BACK, {userStats.username.toUpperCase()}</h2>
+                        <h2>{isFirstLogin ? 'WELCOME' : 'WELCOME BACK'}, {userStats.username.toUpperCase()}</h2>
                     </div>
                 </section>
 

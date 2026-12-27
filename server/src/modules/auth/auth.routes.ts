@@ -27,6 +27,7 @@ interface AuthResponse {
     username?: string;
     role?: 'player' | 'organiser';
     organiserAccess?: boolean;
+    isFirstLogin?: boolean;
 }
 
 const router = express.Router();
@@ -113,23 +114,25 @@ const login: RequestHandler<Record<string, never>, AuthResponse, LoginRequest> =
         const { username, password } = req.body;
         const user = await User.findOne({ username });
         if (user && !user.isDeleted && await bcrypt.compare(password, user.password)) {
+            const secret = process.env.JWT_SECRET;
+            if (!secret) {
+                res.status(500).json({ error: 'JWT secret is not configured' });
+                return;
+            }
+            const isFirstLogin = (user.loginDays ?? []).length === 0;
             const loginDay = new Date().toISOString().slice(0, 10);
             const loginDays = user.loginDays ?? [];
             if (!loginDays.includes(loginDay)) {
                 user.loginDays = [...loginDays, loginDay].slice(-400);
                 await user.save();
             }
-            const secret = process.env.JWT_SECRET;
-            if (!secret) {
-                res.status(500).json({ error: 'JWT secret is not configured' });
-                return;
-            }
             const token = jwt.sign({ id: user._id.toString(), username: user.username }, secret);
             res.json({
                 token,
                 username: user.username,
                 role: user.role ?? 'player',
-                organiserAccess: user.role === 'organiser' || user.organiserAccess
+                organiserAccess: user.role === 'organiser' || user.organiserAccess,
+                isFirstLogin
             });
         } else {
             res.status(401).json({ error: "Invalid credentials" });
