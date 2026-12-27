@@ -1325,6 +1325,81 @@ label {
   cursor: pointer;
 }
 
+.organiser-add-court-form {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding-top: 8px;
+}
+
+.organiser-add-court-form > label {
+  min-width: 180px;
+}
+
+.organiser-add-court-form > p {
+  margin: 0;
+}
+
+.organiser-add-court-form .organiser-actions {
+  width: auto;
+  margin-left: auto;
+}
+
+.organiser-live-court-format {
+  min-height: 40px;
+  max-width: 130px;
+  padding: 5px 8px;
+  border: 2px solid var(--input-line);
+  border-radius: 3px;
+  color: var(--ink);
+  background: var(--surface-raised);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.organiser-court-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.organiser-court-delete {
+  display: grid;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 2px solid var(--line);
+  border-radius: 3px;
+  color: var(--error-ink);
+  background: var(--surface-raised);
+  cursor: pointer;
+}
+
+.organiser-court-delete svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.organiser-court-delete:disabled {
+  color: var(--ink-muted);
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.organiser-court-delete:focus-visible,
+.organiser-live-court-format:focus-visible {
+  outline: 3px solid var(--club-gold);
+  outline-offset: 2px;
+}
+
 .organiser-live-layout {
   display: flex;
   flex: 1 1 auto;
@@ -1411,14 +1486,62 @@ label {
   font-size: 18px !important;
 }
 
+.organiser-queue-group {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.organiser-queue-group > h4 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 16px;
+}
+
 .organiser-live-sidebar-content .organiser-roster-row {
   gap: 8px;
   padding: 8px;
 }
 
+.organiser-live-sidebar-content .organiser-queue-management-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(110px, 130px) auto;
+  align-items: center;
+}
+
 .organiser-live-sidebar-content .organiser-roster-row > span {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.organiser-queue-preference {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.organiser-queue-preference > span {
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.organiser-queue-preference select {
+  width: 100%;
+  min-height: 44px;
+  padding: 5px;
+  border: 2px solid var(--input-line);
+  border-radius: 3px;
+  color: var(--ink);
+  background: var(--surface);
+  font: inherit;
+  font-size: 14px;
+}
+
+.organiser-queue-preference select:focus-visible {
+  outline: 3px solid var(--club-gold);
+  outline-offset: 2px;
 }
 
 .organiser-queue-row .organiser-button.organiser-queue-remove {
@@ -1512,6 +1635,20 @@ label {
 
   .organiser-live-main > .organiser-court-grid.live {
     grid-template-columns: 1fr !important;
+  }
+
+  .organiser-live-sidebar-content .organiser-queue-management-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .organiser-queue-preference {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .organiser-queue-management-row .organiser-queue-remove {
+    grid-column: 2;
+    grid-row: 1 / span 2;
   }
 }
 

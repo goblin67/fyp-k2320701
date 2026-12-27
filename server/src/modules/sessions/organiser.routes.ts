@@ -1097,6 +1097,14 @@ router.patch('/sessions/:id/courts', async (req, res) => {
             res.status(409).json({ error: 'Finish the match on the highest-numbered court before removing that court' });
             return;
         }
+        const formatChangeOnActiveCourt = session.matches.find((match) =>
+            match.status === 'ongoing' &&
+            (session.courtFormats[match.court - 1] ?? (session.isDoubles ? 'doubles' : 'singles')) !== courtFormats[match.court - 1]
+        );
+        if (formatChangeOnActiveCourt) {
+            res.status(409).json({ error: `Finish the active match on Court ${formatChangeOnActiveCourt.court} before changing its format` });
+            return;
+        }
 
         session.matches = session.matches.filter((match) => match.status !== 'proposed');
         session.courtFormats = courtFormats;
@@ -1110,6 +1118,102 @@ router.patch('/sessions/:id/courts', async (req, res) => {
     } catch (error) {
         console.error('ORGANISER COURT UPDATE ERROR:', error);
         res.status(500).json({ error: 'Could not update session courts' });
+    }
+});
+
+router.delete('/sessions/:id/courts/:courtNumber', async (req, res) => {
+    try {
+        const session = await Session.findOne({ _id: req.params.id, adminId: req.user.id });
+        if (!session) {
+            res.status(404).json({ error: 'Session not found' });
+            return;
+        }
+        if (!session.isActive) {
+            res.status(409).json({ error: 'Courts can only be changed during a live session' });
+            return;
+        }
+        const currentCourtFormats = session.courtFormats.length
+            ? [...session.courtFormats]
+            : Array.from({ length: session.numCourts }, () => session.isDoubles ? 'doubles' as const : 'singles' as const);
+        const courtNumber = Number(req.params.courtNumber);
+        if (!Number.isInteger(courtNumber) || courtNumber < 1 || courtNumber > currentCourtFormats.length) {
+            res.status(400).json({ error: 'Court number is invalid' });
+            return;
+        }
+        if (currentCourtFormats.length <= 1) {
+            res.status(409).json({ error: 'A live session must keep at least one court' });
+            return;
+        }
+        if (session.matches.some((match) => match.status === 'ongoing' && match.court === courtNumber)) {
+            res.status(409).json({ error: `Finish the active match on Court ${courtNumber} before removing it` });
+            return;
+        }
+
+        session.matches = session.matches.filter((match) => match.status !== 'proposed');
+        session.matches.forEach((match) => {
+            if (match.status !== 'finished' && match.court > courtNumber) {
+                match.court -= 1;
+            }
+        });
+        currentCourtFormats.splice(courtNumber - 1, 1);
+        session.courtFormats = currentCourtFormats;
+        session.numCourts = session.courtFormats.length;
+        session.isDoubles = session.courtFormats.every((format) => format === 'doubles');
+        const newMatches = buildWaitingMatches(getWaitingPlayers(session), getFreeCourts(session), session, true);
+        if (newMatches.length) session.matches.push(...newMatches);
+
+        await session.save();
+        res.json(session);
+    } catch (error) {
+        console.error('ORGANISER COURT DELETE ERROR:', error);
+        res.status(500).json({ error: 'Could not remove session court' });
+    }
+});
+
+router.patch('/sessions/:id/players/:username/preference', async (req, res) => {
+    try {
+        const session = await Session.findOne({ _id: req.params.id, adminId: req.user.id });
+        if (!session) {
+            res.status(404).json({ error: 'Session not found' });
+            return;
+        }
+        if (!session.isActive) {
+            res.status(409).json({ error: 'Player preferences can only be changed during a live session' });
+            return;
+        }
+        const player = session.players.find((entry) =>
+            entry.username.toLowerCase() === req.params.username.toLowerCase()
+        );
+        if (!player) {
+            res.status(404).json({ error: 'Player not found in this session' });
+            return;
+        }
+        if (!getWaitingPlayers(session).some((entry) => entry.username === player.username)) {
+            res.status(409).json({ error: 'Only players in the waiting queue can change format preference' });
+            return;
+        }
+        const { preferredFormat } = req.body as { preferredFormat?: unknown };
+        if (!isFormat(preferredFormat)) {
+            res.status(400).json({ error: 'Choose singles or doubles as the player preference' });
+            return;
+        }
+        const club = session.clubId
+            ? await Club.findOne({ _id: session.clubId, ownerId: req.user.id })
+            : null;
+        const allowedFormats = club?.allowedFormats?.length ? club.allowedFormats : formats;
+        if (!allowedFormats.includes(preferredFormat)) {
+            res.status(400).json({ error: `This club does not allow ${preferredFormat} player preferences` });
+            return;
+        }
+
+        player.preferredFormat = preferredFormat;
+        const newMatches = buildWaitingMatches(getWaitingPlayers(session), getFreeCourts(session), session, true);
+        if (newMatches.length) session.matches.push(...newMatches);
+        await session.save();
+        res.json(session);
+    } catch (error) {
+        console.error('ORGANISER PLAYER PREFERENCE ERROR:', error);
+        res.status(500).json({ error: 'Could not update player preference' });
     }
 });
 
