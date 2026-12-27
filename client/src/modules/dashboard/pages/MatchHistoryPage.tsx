@@ -1,7 +1,7 @@
 import type { MatchHistoryPageProps } from '../dashboard.types';
 
 const MatchHistoryPage = ({ matchHistory }: MatchHistoryPageProps) => (
-    <section>
+    <section className="match-history-page">
         <h3>Match History</h3>
         {matchHistory.length > 0 ? (
             <table>
@@ -19,7 +19,10 @@ const MatchHistoryPage = ({ matchHistory }: MatchHistoryPageProps) => (
                 </tbody>
             </table>
         ) : (
-            <p style={{ color: '#666' }}>No matches recorded yet. Start a session to play!</p>
+            <div className="match-history-empty">
+                <img src="/images/shuttlecock-bg.svg" alt="" aria-hidden="true" />
+                <p>No matches recorded yet. Start a session to play!</p>
+            </div>
         )}
     </section>
 );

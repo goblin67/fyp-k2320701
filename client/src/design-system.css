@@ -3,24 +3,29 @@
   font-size: 18px;
   line-height: 1.55;
   font-weight: 400;
-  color: #17231e;
-  color-scheme: light;
-  background: #f5f5ef;
+  color: #f1f5f3;
+  color-scheme: dark;
+  background: #0f1714;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  --paper: #f5f5ef;
-  --surface: #ffffff;
-  --surface-muted: #e9eee9;
-  --ink: #17231e;
-  --ink-muted: #3c4b43;
-  --line: #69786f;
-  --club-green: #174f38;
-  --club-green-hover: #0e3c2a;
-  --club-gold: #f0c84b;
-  --error-ink: #741b16;
-  --error-surface: #fff0ed;
-  --success-ink: #144b31;
-  --success-surface: #e9f5ec;
+  --paper: #0f1714;
+  --surface: #18231f;
+  --surface-muted: #1b2924;
+  --surface-raised: #22332d;
+  --ink: #f1f5f3;
+  --ink-muted: #b8c7c0;
+  --line: #61786d;
+  --input-line: #6b8377;
+  --club-green: #1f6f54;
+  --club-green-hover: #2e8b6a;
+  --club-edge: #2e8b6a;
+  --club-gold: #d4a017;
+  --error-ink: #ffb4ab;
+  --error-surface: #381f1d;
+  --error-line: #a95e56;
+  --success-ink: #b8e5c5;
+  --success-surface: #183327;
+  --success-line: #4e8a66;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -59,7 +64,7 @@ button {
   padding: 10px 16px;
   border: 2px solid var(--club-green);
   border-radius: 3px;
-  color: #fff;
+  color: var(--ink);
   background: var(--club-green);
   font-weight: 700;
   cursor: pointer;
@@ -75,30 +80,30 @@ button:disabled {
 }
 
 a {
-  color: #064e38;
+  color: #83d2ad;
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: .15em;
 }
 
 a:hover {
-  color: #092f23;
+  color: #b0ebce;
 }
 
 input,
 select,
 textarea {
   min-height: 48px;
-  border: 2px solid #53645a;
+  border: 2px solid var(--input-line);
   border-radius: 3px;
   padding: 10px 12px;
   color: var(--ink);
-  background: #fff;
+  background: #121c18;
 }
 
 input::placeholder,
 textarea::placeholder {
-  color: #526158;
+  color: #a8b8b0;
   opacity: 1;
 }
 
@@ -108,7 +113,7 @@ textarea:focus-visible,
 button:focus-visible,
 a:focus-visible,
 summary:focus-visible {
-  outline: 4px solid #8a5a00;
+  outline: 4px solid var(--club-gold);
   outline-offset: 3px;
 }
 
@@ -147,10 +152,10 @@ label {
 
 .dashboard-container .topbar,
 .dashboard-container .hero-card {
-  border: 2px solid var(--club-green) !important;
+  border: 2px solid var(--club-edge) !important;
   border-radius: 4px !important;
   color: var(--ink) !important;
-  background: #e6eee8 !important;
+  background: var(--surface-muted) !important;
   box-shadow: none !important;
 }
 
@@ -170,17 +175,17 @@ label {
 .dashboard-container .top-tabs .beta-unlock,
 .dashboard-container .dash-card > nav button {
   min-height: 48px !important;
-  border: 2px solid var(--club-green) !important;
+  border: 2px solid var(--club-edge) !important;
   border-radius: 3px !important;
-  color: var(--club-green) !important;
-  background: #fff !important;
+  color: #b0ebce !important;
+  background: var(--surface-raised) !important;
   text-decoration: none !important;
 }
 
 .dashboard-container .top-tabs button.active,
 .dashboard-container .dash-card > nav button.active,
 .dashboard-container .top-tabs .beta-unlock.active {
-  color: #fff !important;
+  color: var(--ink) !important;
   background: var(--club-green) !important;
 }
 
@@ -254,7 +259,7 @@ label {
 .dashboard-container .player-session-queue-item.is-you,
 .dashboard-container .player-current-match-lineup > span.is-you,
 .dashboard-container .player-history-match .is-you {
-  color: #123f2c !important;
+  color: #a6e2c2 !important;
 }
 
 .dashboard-container .player-session-queue-item,
@@ -275,7 +280,7 @@ label {
 }
 
 .dashboard-container .leaderboard-table th {
-  background: #e6eee8 !important;
+  background: var(--surface-raised) !important;
 }
 
 .dashboard-container .btn-primary,
@@ -283,15 +288,15 @@ label {
   min-height: 48px !important;
   border: 2px solid var(--club-green) !important;
   border-radius: 3px !important;
-  color: #fff !important;
+  color: var(--ink) !important;
   background: var(--club-green) !important;
 }
 
 .dashboard-container .btn-primary.secondary,
 .dashboard-container .logout-btn {
-  border: 2px solid var(--club-green) !important;
-  color: var(--club-green) !important;
-  background: #fff !important;
+  border: 2px solid var(--club-edge) !important;
+  color: #b0ebce !important;
+  background: var(--surface-raised) !important;
 }
 
 .dashboard-container .account-form label {
@@ -302,19 +307,19 @@ label {
 .dashboard-container .account-form input,
 .dashboard-container .account-form textarea {
   min-height: 48px !important;
-  border: 2px solid #53645a !important;
+  border: 2px solid var(--input-line) !important;
   color: var(--ink) !important;
-  background: #fff !important;
+  background: #121c18 !important;
 }
 
 .dashboard-container input,
 .dashboard-container select,
 .dashboard-container textarea {
   min-height: 48px !important;
-  border: 2px solid #53645a !important;
+  border: 2px solid var(--input-line) !important;
   border-radius: 3px !important;
   color: var(--ink) !important;
-  background: #fff !important;
+  background: #121c18 !important;
 }
 
 .dashboard-container button {
@@ -361,14 +366,47 @@ label {
 .dashboard-container .active-match-page select {
   min-width: 0;
   color: var(--ink) !important;
-  background: #fff !important;
+  background: var(--surface-raised) !important;
+}
+
+.dashboard-container .match-history-empty {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 220px;
+  overflow: hidden;
+  padding: 28px;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-muted);
+}
+
+.dashboard-container .match-history-empty p {
+  position: relative;
+  z-index: 1;
+  max-width: 62%;
+  margin: 0;
+  color: var(--ink) !important;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.dashboard-container .match-history-empty img {
+  position: absolute;
+  top: 50%;
+  right: 4%;
+  width: min(32%, 180px);
+  height: auto;
+  opacity: .1;
+  transform: translateY(-50%);
+  pointer-events: none;
 }
 
 .dashboard-container .error-banner,
 .organiser-error,
 .club-membership-alert,
 .auth-error {
-  border: 2px solid #741b16 !important;
+  border: 2px solid var(--error-line) !important;
   border-radius: 3px !important;
   color: var(--error-ink) !important;
   background: var(--error-surface) !important;
@@ -379,7 +417,7 @@ label {
 .club-membership-success,
 .organiser-success,
 .auth-success {
-  border: 2px solid #245b3c !important;
+  border: 2px solid var(--success-line) !important;
   border-radius: 3px !important;
   color: var(--success-ink) !important;
   background: var(--success-surface) !important;
@@ -390,7 +428,7 @@ label {
   min-height: 44px !important;
   border: 2px solid currentColor !important;
   color: inherit !important;
-  background: #fff !important;
+  background: var(--surface-raised) !important;
 }
 
 .dashboard-container .error-banner,
@@ -403,6 +441,14 @@ label {
   gap: 16px;
 }
 
+.dashboard-container .dash-card,
+.dashboard-container .summary-card,
+.dashboard-container .profile-card,
+.dashboard-container .settings-card,
+.organiser-shell .organiser-card {
+  box-shadow: 0 12px 30px rgb(0 0 0 / 16%) !important;
+}
+
 @media (max-width: 600px) {
   .dashboard-container {
     padding: 12px !important;
@@ -410,30 +456,49 @@ label {
 }
 
 .auth-page {
+  display: grid;
+  place-items: center;
+  position: relative;
+  isolation: isolate;
   min-height: 100vh;
-  padding: clamp(16px, 3vw, 40px);
+  padding: clamp(20px, 4vw, 48px);
   color: var(--ink);
   background: var(--paper);
 }
 
+.auth-page::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  opacity: .1;
+  background-image: url("/images/racket-pair-bg.svg"), url("/images/shuttlecock-bg.svg");
+  background-repeat: no-repeat;
+  background-size: clamp(180px, 23vw, 320px), clamp(150px, 18vw, 250px);
+  background-position: left 5vw center, right 7vw center;
+}
+
 .auth-card {
-  width: 100%;
-  min-height: calc(100vh - clamp(32px, 6vw, 80px));
+  width: min(100%, 520px);
+  margin: auto;
   border: 2px solid var(--line);
-  border-radius: 4px;
+  border-radius: 12px;
   background: var(--surface);
+  box-shadow: 0 24px 70px rgb(0 0 0 / 28%);
+  overflow: hidden;
 }
 
 .auth-header {
-  padding: clamp(24px, 4vw, 48px);
-  border-bottom: 3px solid var(--club-green);
+  padding: clamp(20px, 3vw, 32px);
+  border-bottom: 3px solid var(--club-edge);
   color: var(--ink);
-  background: #e6eee8;
+  background: var(--surface-muted);
 }
 
 .auth-club-label {
   margin: 0 0 8px;
-  color: var(--club-green);
+  color: #83d2ad;
   font-size: 1rem;
   font-weight: 800;
 }
@@ -441,7 +506,8 @@ label {
 .auth-header h1 {
   margin: 0;
   color: var(--ink);
-  font-size: clamp(2rem, 4vw, 3rem);
+  font-size: clamp(2rem, 3.2vw, 2.2rem);
+  line-height: 1.2;
   letter-spacing: 0;
 }
 
@@ -453,8 +519,8 @@ label {
 
 .auth-body {
   display: grid;
-  gap: 20px;
-  padding: clamp(20px, 4vw, 48px);
+  gap: 16px;
+  padding: clamp(18px, 3vw, 30px);
 }
 
 .auth-body h2 {
@@ -476,13 +542,13 @@ label {
 
 .auth-switch button {
   min-width: 170px;
-  border: 2px solid var(--club-green);
-  color: var(--club-green);
-  background: #fff;
+  border: 2px solid var(--club-edge);
+  color: #b0ebce;
+  background: var(--surface-raised);
 }
 
 .auth-switch button.active {
-  color: #fff;
+  color: var(--ink);
   background: var(--club-green);
 }
 
@@ -507,9 +573,9 @@ label {
 .auth-back,
 .auth-switch-hint button {
   width: fit-content;
-  border: 2px solid var(--club-green);
-  color: var(--club-green);
-  background: #fff;
+  border: 2px solid var(--club-edge);
+  color: #b0ebce;
+  background: var(--surface-raised);
   text-decoration: underline;
 }
 
@@ -530,7 +596,7 @@ label {
   min-height: 44px;
   border: 2px solid currentColor;
   color: inherit;
-  background: #fff;
+  background: var(--surface-raised);
 }
 
 .auth-optional {
@@ -545,6 +611,12 @@ label {
 
   .auth-switch button {
     flex: 1 1 100%;
+  }
+
+  .auth-page::before {
+    opacity: .045;
+    background-size: 150px, 130px;
+    background-position: left -40px center, right -35px center;
   }
 }
 
@@ -635,37 +707,37 @@ label {
 
 .organiser-shell .organiser-workspace-nav button {
   min-height: 48px;
-  border: 2px solid var(--club-green);
+  border: 2px solid var(--club-edge);
   border-radius: 3px;
-  color: var(--club-green);
-  background: #fff;
+  color: #b0ebce;
+  background: var(--surface-raised);
 }
 
 .organiser-shell .organiser-workspace-nav button.active {
-  color: #fff !important;
+  color: var(--ink) !important;
   background: var(--club-green) !important;
 }
 
 .organiser-shell .organiser-button {
   min-height: 48px !important;
-  border: 2px solid var(--club-green) !important;
+  border: 2px solid var(--club-edge) !important;
   border-radius: 3px !important;
-  color: #fff !important;
+  color: var(--ink) !important;
   background: var(--club-green) !important;
 }
 
 .organiser-shell .organiser-button.secondary,
 .organiser-shell .organiser-back,
 .organiser-shell .organiser-text-button {
-  border: 2px solid var(--club-green) !important;
-  color: var(--club-green) !important;
-  background: #fff !important;
+  border: 2px solid var(--club-edge) !important;
+  color: #b0ebce !important;
+  background: var(--surface-raised) !important;
 }
 
 .organiser-shell .organiser-button.danger {
-  border-color: #741b16 !important;
-  color: #741b16 !important;
-  background: #fff !important;
+  border-color: var(--error-line) !important;
+  color: var(--error-ink) !important;
+  background: var(--error-surface) !important;
 }
 
 .organiser-shell .organiser-form input,
@@ -680,10 +752,10 @@ label {
 .organiser-shell .organiser-score-entry select,
 .organiser-shell .organiser-lineup-editor select {
   min-height: 48px !important;
-  border: 2px solid #53645a !important;
+  border: 2px solid var(--input-line) !important;
   border-radius: 3px !important;
   color: var(--ink) !important;
-  background: #fff !important;
+  background: #121c18 !important;
   font-size: 1rem !important;
 }
 
@@ -710,7 +782,7 @@ label {
   border: 2px solid var(--line) !important;
   border-radius: 4px !important;
   color: var(--ink) !important;
-  background: #fff !important;
+  background: var(--surface) !important;
 }
 
 .organiser-shell .organiser-court h3,
@@ -734,23 +806,23 @@ label {
 .organiser-shell .organiser-status.status-completed {
   border: 2px solid var(--line) !important;
   color: var(--ink) !important;
-  background: #fff !important;
+  background: var(--surface-raised) !important;
 }
 
 .organiser-shell .organiser-court-image {
   height: 110px;
   fill: #77937e !important;
-  stroke: #17231e !important;
+  stroke: #b8c7c0 !important;
 }
 
 .organiser-shell .organiser-court-image .organiser-court-net {
-  stroke: #17231e !important;
+  stroke: #b8c7c0 !important;
 }
 
 .organiser-shell .organiser-proposed-players > div {
   border: 1px solid var(--line);
   border-radius: 3px;
-  background: #fff !important;
+  background: var(--surface-raised) !important;
 }
 
 .organiser-shell .organiser-proposed-players span {
@@ -769,7 +841,7 @@ label {
 .organiser-shell .organiser-match-elapsed {
   min-height: 44px;
   border: 2px solid var(--line);
-  background: #fff;
+  background: var(--surface-raised);
 }
 
 .organiser-shell .organiser-score-entry {
@@ -801,7 +873,7 @@ label {
   min-height: 44px;
   border: 2px solid currentColor;
   color: inherit;
-  background: #fff;
+  background: var(--surface-raised);
 }
 
 .club-membership {
@@ -828,7 +900,7 @@ label {
 }
 
 .club-membership-status.approved {
-  color: #144b31 !important;
+  color: #a6e2c2 !important;
 }
 
 .club-membership-form label {
@@ -839,17 +911,17 @@ label {
 .club-membership-form input,
 .club-membership-form select {
   min-height: 48px;
-  border: 2px solid #53645a !important;
+  border: 2px solid var(--input-line) !important;
   border-radius: 3px !important;
   color: var(--ink) !important;
-  background: #fff !important;
+  background: #121c18 !important;
 }
 
 .club-membership-form button {
   min-height: 48px;
-  border: 2px solid var(--club-green) !important;
+  border: 2px solid var(--club-edge) !important;
   border-radius: 3px !important;
-  color: #fff !important;
+  color: var(--ink) !important;
   background: var(--club-green) !important;
 }
 
@@ -866,7 +938,7 @@ label {
   min-height: 44px;
   border: 2px solid currentColor !important;
   color: inherit !important;
-  background: #fff !important;
+  background: var(--surface-raised) !important;
 }
 
 .session-join-page {
@@ -912,22 +984,22 @@ label {
 
 .session-guest-form input {
   min-height: 48px;
-  border: 2px solid #53645a !important;
+  border: 2px solid var(--input-line) !important;
   border-radius: 3px !important;
 }
 
 .session-join-card .session-join-button,
 .session-join-card .session-join-secondary {
   min-height: 48px !important;
-  border: 2px solid var(--club-green) !important;
+  border: 2px solid var(--club-edge) !important;
   border-radius: 3px !important;
-  color: #fff !important;
+  color: var(--ink) !important;
   background: var(--club-green) !important;
 }
 
 .session-join-card .session-join-secondary {
-  color: var(--club-green) !important;
-  background: #fff !important;
+  color: #b0ebce !important;
+  background: var(--surface-raised) !important;
 }
 
 @media (min-width: 900px) {
