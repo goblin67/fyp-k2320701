@@ -6,6 +6,7 @@ import './organiser.css';
 type Format = 'singles' | 'doubles';
 type PlayerKind = 'account' | 'guest';
 type Screen = 'sessions' | 'details' | 'setup' | 'live' | 'summary' | 'player-stats' | 'clubs' | 'club-settings';
+type LivePaneTab = 'queue' | 'roster' | 'registered' | 'guest' | 'register' | 'qr' | 'results';
 type MatchLineup = [string, string, string?, string?];
 
 interface PlayerAccount {
@@ -530,6 +531,8 @@ const OrganiserPanel = ({ onLogout, onBackToDashboard }: OrganiserPanelProps) =>
     const [playerStatsLoading, setPlayerStatsLoading] = useState(false);
     const [selectedPlayers, setSelectedPlayers] = useState<PlayerSelection[]>([]);
     const [courtFormats, setCourtFormats] = useState<Format[]>(['singles']);
+    const [previousCourtFormats, setPreviousCourtFormats] = useState<Record<string, Format[]>>({});
+    const [livePaneTab, setLivePaneTab] = useState<LivePaneTab>('queue');
     const [formMode, setFormMode] = useState<'create' | 'edit' | null>(null);
     const [sessionForm, setSessionForm] = useState<SessionForm>({ title: '', scheduledAt: '', endsAt: '', venue: '' });
     const [newPlayer, setNewPlayer] = useState<NewPlayerForm>({
@@ -615,7 +618,7 @@ const OrganiserPanel = ({ onLogout, onBackToDashboard }: OrganiserPanelProps) =>
     }, [screen]);
 
     useEffect(() => {
-        if (!['sessions', 'details', 'setup', 'live'].includes(screen) || !selectedClubId ||
+        if (busy || !['sessions', 'details', 'setup', 'live'].includes(screen) || !selectedClubId ||
             (screen !== 'sessions' && !selectedSessionId)) return;
         let cancelled = false;
         let refreshing = false;
@@ -670,7 +673,7 @@ const OrganiserPanel = ({ onLogout, onBackToDashboard }: OrganiserPanelProps) =>
             cancelled = true;
             window.clearInterval(interval);
         };
-    }, [screen, selectedClub?.defaultFormat, selectedClubId, selectedSessionId]);
+    }, [busy, screen, selectedClub?.defaultFormat, selectedClubId, selectedSessionId]);
 
     const upsertSession = (updated: SessionData) => {
         setSelectedSession(updated);
@@ -1053,6 +1056,7 @@ const OrganiserPanel = ({ onLogout, onBackToDashboard }: OrganiserPanelProps) =>
                     body: JSON.stringify(selection)
                 });
                 upsertSession(updated);
+                setLivePaneTab('queue');
             }
             setNewPlayer({ username: '', password: '', age: '', level: 'Beginner', preferredFormat: selectedClub?.defaultFormat ?? 'singles' });
         } catch (requestError) {
@@ -1073,6 +1077,7 @@ const OrganiserPanel = ({ onLogout, onBackToDashboard }: OrganiserPanelProps) =>
             });
             setLiveSessionStartedAt((current) => ({ ...current, [updated._id]: Date.now() }));
             upsertSession(updated);
+            setLivePaneTab('queue');
             setScreen('live');
         } catch (requestError) {
             setError(getErrorMessage(requestError));
@@ -1083,6 +1088,16 @@ const OrganiserPanel = ({ onLogout, onBackToDashboard }: OrganiserPanelProps) =>
 
     const updateLiveCourtFormats = async (nextFormats: Format[]) => {
         if (!selectedSession) return;
+        const defaultFormat = selectedClub?.defaultFormat ?? selectedClub?.allowedFormats[0] ?? 'singles';
+        setPreviousCourtFormats((current) => {
+            const previous = current[selectedSession._id] ?? [];
+            return {
+                ...current,
+                [selectedSession._id]: Array.from({ length: 6 }, (_, index) =>
+                    nextFormats[index] ?? selectedSession.courtFormats?.[index] ?? previous[index] ?? defaultFormat
+                )
+            };
+        });
         setBusy(true);
         setError('');
         try {
@@ -1091,6 +1106,36 @@ const OrganiserPanel = ({ onLogout, onBackToDashboard }: OrganiserPanelProps) =>
                 body: JSON.stringify({ courtFormats: nextFormats })
             });
             upsertSession(updated);
+        } catch (requestError) {
+            setError(getErrorMessage(requestError));
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const removeWaitingPlayer = async (username: string) => {
+        if (!selectedSession || !window.confirm(`Remove ${username} from this session’s waiting queue?`)) return;
+        const token = localStorage.getItem('token');
+        if (!token) {
+            setError('Please log in again before changing the waiting queue.');
+            return;
+        }
+        setBusy(true);
+        setError('');
+        try {
+            const response = await fetch(`${API_URL}/api/session/player/remove`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`
+                },
+                body: JSON.stringify({ sessionId: selectedSession._id, username })
+            });
+            const result = await response.json() as ApiError & { session?: SessionData };
+            if (!response.ok || !result.session) {
+                throw new Error(result.error ?? 'Could not remove this player from the queue.');
+            }
+            upsertSession(result.session);
         } catch (requestError) {
             setError(getErrorMessage(requestError));
         } finally {
@@ -1116,6 +1161,7 @@ const OrganiserPanel = ({ onLogout, onBackToDashboard }: OrganiserPanelProps) =>
             });
             upsertSession(updated);
             setNewGuest({ username: '', age: '', level: 'Beginner', preferredFormat: selectedClub?.defaultFormat ?? 'singles' });
+            setLivePaneTab('queue');
         } catch (requestError) {
             setError(getErrorMessage(requestError));
         } finally {
@@ -1143,6 +1189,7 @@ const OrganiserPanel = ({ onLogout, onBackToDashboard }: OrganiserPanelProps) =>
             });
             upsertSession(updated);
             form.reset();
+            setLivePaneTab('queue');
         } catch (requestError) {
             setError(getErrorMessage(requestError));
         } finally {
@@ -1342,7 +1389,7 @@ const OrganiserPanel = ({ onLogout, onBackToDashboard }: OrganiserPanelProps) =>
     }
 
     return (
-        <main className="organiser-shell">
+        <main className={`organiser-shell${screen === 'live' ? ' is-live' : ''}`}>
             <header className="organiser-topbar">
                 <div>
                     <span className="organiser-eyebrow">COURT SYNC · ORGANISER</span>
@@ -1992,8 +2039,7 @@ const OrganiserPanel = ({ onLogout, onBackToDashboard }: OrganiserPanelProps) =>
             )}
 
             {!formMode && screen === 'live' && selectedSession && (
-                <section className="organiser-card">
-                    <button className="organiser-back" type="button" onClick={() => setScreen('sessions')}>← All sessions</button>
+                <section className="organiser-card organiser-live-session">
                     <div className="organiser-section-heading">
                         <div>
                             <div className="organiser-live-indicator" role="status" aria-label={`Live session, elapsed ${sessionDuration}`}>
@@ -2005,44 +2051,65 @@ const OrganiserPanel = ({ onLogout, onBackToDashboard }: OrganiserPanelProps) =>
                             <p>{formatSessionSchedule(selectedSession.scheduledAt, selectedSession.endsAt)}</p>
                         </div>
                         <div className="organiser-actions">
-                            <button className="organiser-button secondary" type="button" disabled={busy} onClick={() => void generateSessionQr()}>
-                                Generate / replace QR
-                            </button>
+                            <button className="organiser-button secondary" type="button" onClick={() => setScreen('sessions')}>All sessions</button>
                             <button className="organiser-button danger" type="button" disabled={busy} onClick={() => void endSession()}>End session</button>
                         </div>
                     </div>
-                    {sessionJoinQrCard}
-                    <section className="organiser-subcard">
+                    <nav className="organiser-live-tabs" role="tablist" aria-label="Live session panels">
+                        <button id="organiser-live-tab-queue" aria-controls="organiser-live-panel" className={livePaneTab === 'queue' ? 'active' : ''} type="button" role="tab" aria-selected={livePaneTab === 'queue'} onClick={() => setLivePaneTab('queue')}>
+                            Next up · {waitingPlayers.length}
+                        </button>
+                        <button id="organiser-live-tab-roster" aria-controls="organiser-live-panel" className={livePaneTab === 'roster' ? 'active' : ''} type="button" role="tab" aria-selected={livePaneTab === 'roster'} onClick={() => setLivePaneTab('roster')}>Roster</button>
+                        <button id="organiser-live-tab-registered" aria-controls="organiser-live-panel" className={livePaneTab === 'registered' ? 'active' : ''} type="button" role="tab" aria-selected={livePaneTab === 'registered'} onClick={() => setLivePaneTab('registered')}>Registered player</button>
+                        <button id="organiser-live-tab-guest" aria-controls="organiser-live-panel" className={livePaneTab === 'guest' ? 'active' : ''} type="button" role="tab" aria-selected={livePaneTab === 'guest'} onClick={() => setLivePaneTab('guest')}>Guest</button>
+                        <button id="organiser-live-tab-register" aria-controls="organiser-live-panel" className={livePaneTab === 'register' ? 'active' : ''} type="button" role="tab" aria-selected={livePaneTab === 'register'} onClick={() => setLivePaneTab('register')}>New account</button>
+                        <button id="organiser-live-tab-qr" aria-controls="organiser-live-panel" className={livePaneTab === 'qr' ? 'active' : ''} type="button" role="tab" aria-selected={livePaneTab === 'qr'} onClick={() => setLivePaneTab('qr')}>Session QR</button>
+                        <button id="organiser-live-tab-results" aria-controls="organiser-live-panel" className={livePaneTab === 'results' ? 'active' : ''} type="button" role="tab" aria-selected={livePaneTab === 'results'} onClick={() => setLivePaneTab('results')}>
+                            Results · {selectedSession.matches.filter((match) => match.status === 'finished').length}
+                        </button>
+                    </nav>
+                    <section className="organiser-subcard organiser-live-court-setup">
                         <div className="organiser-section-heading">
                             <div><h3>Courts</h3>{fixedClubFormat && <p>All courts use {fixedClubFormat}.</p>}</div>
                             <label>Number of courts
                                 <select className="organiser-court-count" aria-label="Number of live courts" value={courts.length} disabled={busy} onChange={(event) => {
                                     const count = Number(event.target.value);
-                                    const nextFormats = Array.from({ length: count }, (_, index) => (courts[index] ?? 'singles') as Format);
+                                    const previousFormats = selectedSession ? previousCourtFormats[selectedSession._id] ?? [] : [];
+                                    const defaultFormat = fixedClubFormat ?? selectedClub?.defaultFormat ?? selectedClub?.allowedFormats[0] ?? 'singles';
+                                    const nextFormats = Array.from({ length: count }, (_, index) =>
+                                        courts[index] ?? previousFormats[index] ?? defaultFormat
+                                    );
                                     void updateLiveCourtFormats(nextFormats);
                                 }}>
                                     {[1, 2, 3, 4, 5, 6].map((count) => <option key={count} value={count}>{count} {count === 1 ? 'court' : 'courts'}</option>)}
                                 </select>
                             </label>
                         </div>
-                        <div className="organiser-court-grid">
-                            {!fixedClubFormat && courts.map((format, index) => (
-                                <label className="organiser-court-setup" key={index}>Court {index + 1} format
-                                    <select value={format} disabled={busy} onChange={(event) => {
-                                        const nextFormats = courts.map((currentFormat, courtIndex) =>
-                                            courtIndex === index ? event.target.value as Format : currentFormat as Format
-                                        );
-                                        void updateLiveCourtFormats(nextFormats);
-                                    }}>
-                                        {selectedClub?.allowedFormats.map((allowedFormat) => (
-                                            <option key={allowedFormat} value={allowedFormat}>{allowedFormat === 'singles' ? 'Singles' : 'Doubles'}</option>
-                                        ))}
-                                    </select>
-                                </label>
-                            ))}
-                        </div>
+                        {!fixedClubFormat && (
+                            <details className="organiser-live-format-settings">
+                                <summary>Change court formats</summary>
+                                <div className="organiser-court-grid">
+                                    {courts.map((format, index) => (
+                                        <label className="organiser-court-setup" key={index}>Court {index + 1} format
+                                            <select value={format} disabled={busy} onChange={(event) => {
+                                                const nextFormats = courts.map((currentFormat, courtIndex) =>
+                                                    courtIndex === index ? event.target.value as Format : currentFormat as Format
+                                                );
+                                                void updateLiveCourtFormats(nextFormats);
+                                            }}>
+                                                {selectedClub?.allowedFormats.map((allowedFormat) => (
+                                                    <option key={allowedFormat} value={allowedFormat}>{allowedFormat === 'singles' ? 'Singles' : 'Doubles'}</option>
+                                                ))}
+                                            </select>
+                                        </label>
+                                    ))}
+                                </div>
+                            </details>
+                        )}
                     </section>
-                    <div className="organiser-court-grid live">
+                    <div className="organiser-live-layout">
+                      <div className="organiser-live-main">
+                       <div className="organiser-court-grid live">
                         {courts.map((format, index) => {
                             const match = courtMatches.find((item) => item.court === index + 1);
                             if (!match) {
@@ -2157,85 +2224,110 @@ const OrganiserPanel = ({ onLogout, onBackToDashboard }: OrganiserPanelProps) =>
                     )}
                     {proposedMatches.length > 0 && <p className="organiser-help">Approve each proposed match when its players and court are ready.</p>}
                     {!courtMatches.length && !waitingForOtherMatch && <p className="organiser-muted">No match is currently proposed. Add waiting players who match a court preference to generate the next proposal.</p>}
-                    <section className="organiser-subcard">
-                        <h3>Waiting queue · {waitingPlayers.length}</h3>
-                        {waitingPlayers.length ? (
-                            <div className="organiser-roster">
-                                {waitingPlayers.map((player) => (
-                                    <div className="organiser-roster-row" key={player.username}>
-                                        <span><strong>{player.username}</strong><small>Waiting for a court matching {player.preferredFormat ?? 'their preference'}</small></span>
-                                        <time className="organiser-queue-timer">{formatElapsedDuration(player.joinedAt ?? sessionStartedAt, clockNow)}</time>
+                      </div>
+                      <aside className="organiser-live-sidebar" aria-label="Session players and tools">
+                        <div id="organiser-live-panel" className="organiser-live-sidebar-content" role="tabpanel" aria-labelledby={`organiser-live-tab-${livePaneTab}`}>
+                            {livePaneTab === 'queue' && (
+                                <>
+                                    <h3>Next up · {waitingPlayers.length}</h3>
+                                    {waitingPlayers.length ? (
+                                        <div className="organiser-roster">
+                                            {waitingPlayers.map((player) => (
+                                                <div className="organiser-roster-row organiser-queue-row" key={player.username}>
+                                                    <span>
+                                                        <strong>{player.username}</strong>
+                                                        <small>Waiting for {player.preferredFormat ?? 'any format'} · {formatElapsedDuration(player.joinedAt ?? sessionStartedAt, clockNow)}</small>
+                                                    </span>
+                                                    <button className="organiser-button secondary organiser-queue-remove" type="button" disabled={busy} onClick={() => void removeWaitingPlayer(player.username)}>Remove</button>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    ) : <p className="organiser-muted">No players are waiting right now.</p>}
+                                </>
+                            )}
+                            {livePaneTab === 'roster' && (
+                                <>
+                                    <h3>Player roster · {selectedSession.players.length}</h3>
+                                    <div className="organiser-roster">
+                                        {selectedSession.players.map((player: SessionPlayer) => (
+                                            <div className="organiser-roster-row" key={player.username}>
+                                                <span><strong>{player.username}</strong><small>{player.isGuest ? 'Guest' : 'Account'} · prefers {player.preferredFormat ?? 'either format'}</small></span>
+                                            </div>
+                                        ))}
                                     </div>
-                                ))}
-                            </div>
-                        ) : <p className="organiser-muted">No players are waiting right now.</p>}
-                    </section>
-                    <section className="organiser-subcard">
-                        <h3>Player roster · {selectedSession.players.length}</h3>
-                        <div className="organiser-roster">
-                            {selectedSession.players.map((player: SessionPlayer) => (
-                                <div className="organiser-roster-row" key={player.username}>
-                                    <span><strong>{player.username}</strong><small>{player.isGuest ? 'Guest' : 'Account'} · prefers {player.preferredFormat ?? 'either format'}</small></span>
+                                </>
+                            )}
+                            {livePaneTab === 'registered' && (
+                                <section className="organiser-live-tool">
+                                    <h3>Add a registered player</h3>
+                                    <form className="organiser-form compact" onSubmit={addExistingPlayerToLive}>
+                                        <label>Player account
+                                            <select name="account" required defaultValue="">
+                                                <option value="" disabled>Select player</option>
+                                                {playerAccounts.filter((account) => !selectedSession.players.some((player) => player.username === account.username)).map((account) => <option value={account.username} key={account.username}>{account.username}</option>)}
+                                            </select>
+                                        </label>
+                                        {!fixedClubFormat && <label>Preference<select name="format" defaultValue={selectedClub?.defaultFormat ?? 'singles'}>
+                                            {selectedClub?.allowedFormats.map((format) => (
+                                                <option key={format} value={format}>{format === 'singles' ? 'Singles' : 'Doubles'}</option>
+                                            ))}
+                                        </select></label>}
+                                        <button className="organiser-button secondary" type="submit" disabled={busy}>Add player</button>
+                                    </form>
+                                </section>
+                            )}
+                            {livePaneTab === 'guest' && (
+                                <section className="organiser-live-tool">
+                                    <h3>Add a guest while playing</h3>
+                                    <form className="organiser-form compact" onSubmit={addGuestToLiveSession}>
+                                        <label>Name<input required value={newGuest.username} onChange={(event) => setNewGuest({ ...newGuest, username: event.target.value })} /></label>
+                                        <div className="organiser-form-grid">
+                                            <label>Age<input type="number" min="1" max="120" value={newGuest.age} onChange={(event) => setNewGuest({ ...newGuest, age: event.target.value })} /></label>
+                                            <label>Level<select value={newGuest.level} onChange={(event) => setNewGuest({ ...newGuest, level: event.target.value })}>{levels.map((level) => <option key={level}>{level}</option>)}</select></label>
+                                        </div>
+                                        {!fixedClubFormat && <label>Preference<select value={newGuest.preferredFormat} onChange={(event) => setNewGuest({ ...newGuest, preferredFormat: event.target.value as Format })}>{selectedClub?.allowedFormats.map((format) => <option key={format} value={format}>{format === 'singles' ? 'Singles' : 'Doubles'}</option>)}</select></label>}
+                                        <button className="organiser-button secondary" type="submit" disabled={busy}>Add guest</button>
+                                    </form>
+                                </section>
+                            )}
+                            {livePaneTab === 'register' && (
+                                <section className="organiser-live-tool organiser-register-card">
+                                    <h3>Register a new account</h3>
+                                    <form className="organiser-form compact" onSubmit={registerAndAddAccount}>
+                                        <div className="organiser-form-grid">
+                                            <label>Username<input required value={newPlayer.username} onChange={(event) => setNewPlayer({ ...newPlayer, username: event.target.value })} /></label>
+                                            <label>Account password<input required type="password" minLength={8} value={newPlayer.password} onChange={(event) => setNewPlayer({ ...newPlayer, password: event.target.value })} /></label>
+                                            <label>Age<input type="number" min="1" max="120" value={newPlayer.age} onChange={(event) => setNewPlayer({ ...newPlayer, age: event.target.value })} /></label>
+                                            <label>Playing level<select value={newPlayer.level} onChange={(event) => setNewPlayer({ ...newPlayer, level: event.target.value })}>{levels.map((level) => <option key={level}>{level}</option>)}</select></label>
+                                            {!fixedClubFormat && <label>Preference<select value={newPlayer.preferredFormat} onChange={(event) => setNewPlayer({ ...newPlayer, preferredFormat: event.target.value as Format })}>{selectedClub?.allowedFormats.map((format) => <option key={format} value={format}>{format === 'singles' ? 'Singles' : 'Doubles'}</option>)}</select></label>}
+                                        </div>
+                                        <button className="organiser-button secondary" type="submit" disabled={busy}>{busy ? 'Registering…' : 'Register account and add player'}</button>
+                                    </form>
+                                </section>
+                            )}
+                            {livePaneTab === 'qr' && (
+                                <div className="organiser-live-tool">
+                                    <button className="organiser-button secondary" type="button" disabled={busy} onClick={() => void generateSessionQr()}>Generate / replace QR</button>
+                                    {sessionJoinQrCard}
                                 </div>
-                            ))}
-                        </div>
-                    </section>
-                    <div className="organiser-setup-grid live-add">
-                        <section className="organiser-subcard">
-                            <h3>Add a registered player</h3>
-                            <form className="organiser-form compact" onSubmit={addExistingPlayerToLive}>
-                                <label>Player account
-                                    <select name="account" required defaultValue="">
-                                        <option value="" disabled>Select player</option>
-                                        {playerAccounts.filter((account) => !selectedSession.players.some((player) => player.username === account.username)).map((account) => <option value={account.username} key={account.username}>{account.username}</option>)}
-                                    </select>
-                                </label>
-                                {!fixedClubFormat && <label>Preference<select name="format" defaultValue={selectedClub?.defaultFormat ?? 'singles'}>
-                                    {selectedClub?.allowedFormats.map((format) => (
-                                        <option key={format} value={format}>{format === 'singles' ? 'Singles' : 'Doubles'}</option>
+                            )}
+                            {livePaneTab === 'results' && (
+                                <>
+                                    <h3>Completed matches · {selectedSession.matches.filter((match) => match.status === 'finished').length}</h3>
+                                    {selectedSession.matches.filter((match) => match.status === 'finished').map((match) => (
+                                        <div className="organiser-roster-row" key={match.matchId}>
+                                            <span>
+                                                <strong>Court {match.court} · {match.isDoubles ? 'Doubles' : 'Singles'} · {match.score.team1}–{match.score.team2}</strong>
+                                                <small>{[match.player1, match.player2, match.player3, match.player4].filter(Boolean).join(' · ')} · Winner: {match.winner}</small>
+                                            </span>
+                                        </div>
                                     ))}
-                                </select></label>}
-                                <button className="organiser-button secondary" type="submit" disabled={busy}>Add player</button>
-                            </form>
-                        </section>
-                        <section className="organiser-subcard">
-                            <h3>Add a guest while playing</h3>
-                            <form className="organiser-form compact" onSubmit={addGuestToLiveSession}>
-                                <label>Name<input required value={newGuest.username} onChange={(event) => setNewGuest({ ...newGuest, username: event.target.value })} /></label>
-                                <div className="organiser-form-grid">
-                                    <label>Age<input type="number" min="1" max="120" value={newGuest.age} onChange={(event) => setNewGuest({ ...newGuest, age: event.target.value })} /></label>
-                                    <label>Level<select value={newGuest.level} onChange={(event) => setNewGuest({ ...newGuest, level: event.target.value })}>{levels.map((level) => <option key={level}>{level}</option>)}</select></label>
-                                </div>
-                                {!fixedClubFormat && <label>Preference<select value={newGuest.preferredFormat} onChange={(event) => setNewGuest({ ...newGuest, preferredFormat: event.target.value as Format })}>{selectedClub?.allowedFormats.map((format) => <option key={format} value={format}>{format === 'singles' ? 'Singles' : 'Doubles'}</option>)}</select></label>}
-                                <button className="organiser-button secondary" type="submit" disabled={busy}>Add guest</button>
-                            </form>
-                        </section>
+                                    {!selectedSession.matches.some((match) => match.status === 'finished') && <p className="organiser-muted">No completed matches yet.</p>}
+                                </>
+                            )}
+                        </div>
+                      </aside>
                     </div>
-                    <section className="organiser-subcard organiser-register-card">
-                        <h3>Register a new account during the session</h3>
-                        <form className="organiser-form compact" onSubmit={registerAndAddAccount}>
-                            <div className="organiser-form-grid">
-                                <label>Username<input required value={newPlayer.username} onChange={(event) => setNewPlayer({ ...newPlayer, username: event.target.value })} /></label>
-                                <label>Account password<input required type="password" minLength={8} value={newPlayer.password} onChange={(event) => setNewPlayer({ ...newPlayer, password: event.target.value })} /></label>
-                                <label>Age<input type="number" min="1" max="120" value={newPlayer.age} onChange={(event) => setNewPlayer({ ...newPlayer, age: event.target.value })} /></label>
-                                <label>Playing level<select value={newPlayer.level} onChange={(event) => setNewPlayer({ ...newPlayer, level: event.target.value })}>{levels.map((level) => <option key={level}>{level}</option>)}</select></label>
-                                {!fixedClubFormat && <label>Preference<select value={newPlayer.preferredFormat} onChange={(event) => setNewPlayer({ ...newPlayer, preferredFormat: event.target.value as Format })}>{selectedClub?.allowedFormats.map((format) => <option key={format} value={format}>{format === 'singles' ? 'Singles' : 'Doubles'}</option>)}</select></label>}
-                            </div>
-                            <button className="organiser-button secondary" type="submit" disabled={busy}>{busy ? 'Registering…' : 'Register account and add player'}</button>
-                        </form>
-                    </section>
-                    <section className="organiser-subcard">
-                        <h3>Completed matches · {selectedSession.matches.filter((match) => match.status === 'finished').length}</h3>
-                        {selectedSession.matches.filter((match) => match.status === 'finished').map((match) => (
-                            <div className="organiser-roster-row" key={match.matchId}>
-                                <span>
-                                    <strong>Court {match.court} · {match.isDoubles ? 'Doubles' : 'Singles'} · {match.score.team1}–{match.score.team2}</strong>
-                                    <small>{[match.player1, match.player2, match.player3, match.player4].filter(Boolean).join(' · ')} · Winner: {match.winner}</small>
-                                </span>
-                            </div>
-                        ))}
-                        {!selectedSession.matches.some((match) => match.status === 'finished') && <p className="organiser-muted">No completed matches yet.</p>}
-                    </section>
                 </section>
             )}
 
